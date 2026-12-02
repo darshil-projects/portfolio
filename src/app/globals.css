@@ -1,0 +1,1596 @@
+/* ==========================================================================
+   globals.css — the portfolio's design tokens
+
+   1. Imports and variants
+   2. Static theme: font, type scale, motion (same in both themes)
+   3. Color tokens: light (:root), dark (.dark), tints (sky, rose, mint)
+   4. shadcn bridge: shadcn's names pointed at our tokens
+   5. Tailwind registration: tokens → utilities
+   6. Base styles
+   7. Component styles: link preview motion, theme swatches, navbar, project card, icon tile
+
+   Rules
+   - Components use our token names (bg-background-panel, text-foreground-muted).
+     The shadcn names exist so registry components work untouched.
+   - Every color pair below is measured (WCAG 2) against the surface it sits on.
+     Re-measure after changing any lightness value.
+   ========================================================================== */
+
+/* 1. Imports and variants ------------------------------------------------- */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* Matches the .dark element itself and everything inside it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 2. Static theme ---------------------------------------------------------- */
+
+/* Italic face for the interVariable family that layout.tsx loads. Declared
+   here, not in next/font, so it is not preloaded: browsers fetch it only
+   when a page renders italic text. The family name must match layout.tsx. */
+@font-face {
+  font-family: interVariable;
+  src: url('../fonts/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  /* --font-inter-variable is set by next/font in layout.tsx. The rest is the stack
+     used before InterVariable loads or if it fails. */
+  --font-sans: var(--font-inter-variable), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-signature: var(--font-dancing-script), cursive; /* footer signature only */
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* Type scale. One utility sets size, line-height, tracking and weight:
+     `text-heading-lg`, `text-body`, `text-caption`. Color stays separate.
+     Headings follow Inter's own size-to-tracking curve and tighten as they
+     grow. Reading sizes keep the font's natural spacing (0), which reads
+     more open than Inter's tighter default in long paragraphs. */
+  --text-heading-xl: 3.5rem; /* 56px, page hero */
+  --text-heading-xl--line-height: 1.1;
+  --text-heading-xl--letter-spacing: -0.022em;
+  --text-heading-xl--font-weight: 600;
+
+  --text-heading-lg: 2.25rem; /* 36px, h1 */
+  --text-heading-lg--line-height: 1.15;
+  --text-heading-lg--letter-spacing: -0.022em;
+  --text-heading-lg--font-weight: 600;
+
+  --text-heading-md: 1.75rem; /* 28px, h2 */
+  --text-heading-md--line-height: 1.2;
+  --text-heading-md--letter-spacing: -0.021em;
+  --text-heading-md--font-weight: 600;
+
+  --text-heading-sm: 1.25rem; /* 20px, h3 */
+  --text-heading-sm--line-height: 1.3;
+  --text-heading-sm--letter-spacing: -0.017em;
+  --text-heading-sm--font-weight: 600;
+
+  --text-body-lg: 1.125rem; /* 18px, lead paragraph */
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--letter-spacing: 0;
+  --text-body-lg--font-weight: 400;
+
+  --text-body: 1rem; /* 16px, long-form text */
+  --text-body--line-height: 1.65;
+  --text-body--letter-spacing: 0;
+  --text-body--font-weight: 400;
+
+  --text-body-md: 0.9375rem; /* 15px, list rows and their descriptions (old site's size) */
+  --text-body-md--line-height: 1.55;
+  --text-body-md--letter-spacing: 0;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.875rem; /* 14px, UI text, lists */
+  --text-body-sm--line-height: 1.5;
+  --text-body-sm--letter-spacing: 0;
+  --text-body-sm--font-weight: 400;
+
+  --text-caption: 0.8125rem; /* 13px, meta, dates, captions */
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0;
+  --text-caption--font-weight: 400;
+
+  --text-code: 0.8125rem; /* 13px, code blocks in posts */
+  --text-code--line-height: 1.7;
+  --text-code--letter-spacing: 0;
+  --text-code--font-weight: 400;
+
+  /* Motion. Replaces Tailwind's default ease-out with a stronger curve, so
+     every `ease-out` (ours and shadcn's) starts fast and settles. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Layering. Tailwind has no z-index namespace, so these stay plain
+   variables: `z-(--z-modal)`. */
+:root {
+  --z-sticky: 100;
+  --z-popover: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+/* 3. Color tokens ---------------------------------------------------------- */
+/* Neutrals are pure gray (chroma 0). Contrast notes read "x:1 on y". */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces, lowest to highest */
+  --background: oklch(1 0 0); /* page */
+  --background-panel: oklch(0.985 0 0); /* quiet section, code block */
+  --background-elevated: oklch(0.965 0 0); /* card, tile */
+  --background-hover: oklch(0.935 0 0); /* hover on any of the above */
+  --background-popover: oklch(1 0 0); /* menu, dialog (lifted by shadow) */
+  --background-overlay: oklch(0 0 0 / 40%); /* scrim behind a dialog */
+
+  /* Text, strongest to faintest */
+  --foreground-strong: oklch(0.04 0 0); /* headings — 21:1 on page */
+  --foreground: oklch(0.18 0 0); /* body — 18.8:1 on page */
+  --foreground-muted: oklch(0.439 0 0); /* body prose, secondary (neutral-600) — 7:1 on elevated */
+  --foreground-subtle: oklch(0.54 0 0); /* meta, dates — 4.6:1 on elevated */
+  --foreground-ghost: oklch(0.7 0 0); /* disabled and placeholder only — 2.7:1 */
+
+  /* Lines */
+  --border-subtle: oklch(0 0 0 / 5%); /* dividers inside a surface */
+  --border: oklch(0 0 0 / 9%); /* default edge */
+  --border-strong: oklch(0 0 0 / 16%); /* hover edge, emphasis */
+  --input: oklch(0 0 0 / 12%); /* form field edge */
+  --ring: oklch(0.56 0 0); /* focus — 4.7:1 on page */
+  --image-outline: oklch(0 0 0 / 10%); /* 1px inset edge on photos */
+
+  /* Brand (violet, hue 302) */
+  --brand: oklch(0.56 0.24 302); /* fill, link — 5.1:1 under brand-foreground */
+  --brand-hover: oklch(0.5 0.25 302);
+  --brand-active: oklch(0.44 0.2 302);
+  --brand-foreground: oklch(0.985 0 0);
+  --brand-muted: oklch(0.56 0.24 302 / 8%); /* tag wash */
+  --brand-muted-foreground: oklch(0.34 0.18 302); /* text on the wash */
+
+  /* Status. Each reads as text on page and elevated surfaces (4.5:1+). */
+  --success: oklch(0.52 0.15 145);
+  --warning: oklch(0.54 0.11 70);
+  --destructive: oklch(0.54 0.22 27);
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 6%), 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 8%), 0 2px 4px -1px oklch(0 0 0 / 4%);
+  --shadow-lg: 0 16px 40px -8px oklch(0 0 0 / 14%), 0 4px 10px -2px oklch(0 0 0 / 6%);
+
+  /* Traffic lights (section divider). Decorative, so no contrast target:
+     each sits at the lightness where its hue reads at its fullest, so no
+     dot outweighs the others. */
+  --traffic-close: oklch(0.68 0.19 25);
+  --traffic-minimize: oklch(0.83 0.15 80);
+  --traffic-zoom: oklch(0.74 0.17 145);
+  --traffic-edge: oklch(0 0 0 / 12%); /* hairline that keeps the dots crisp on white */
+
+  /* Theme swatches (navbar), left to right: dark, light, sky, rose, mint.
+     Each dot wears the page it stands for, a touch richer so a pale tint
+     still reads as a color at 10px. Dark is a soft charcoal rather than
+     black, so it doesn't punch a hole in the light pages. */
+  --swatch-dark: oklch(0.3 0 0);
+  --swatch-light: oklch(0.985 0 0);
+  --swatch-sky: oklch(0.82 0.075 232);
+  --swatch-rose: oklch(0.86 0.055 12);
+  --swatch-mint: oklch(0.85 0.075 168);
+
+  /* Shadow ring: a 1px ring, a short lift and ambient depth, in place of a
+     border that would only be there for depth. Tints inherit these. */
+  --shadow-border:
+    0 0 0 1px oklch(0 0 0 / 6%), 0 1px 2px -1px oklch(0 0 0 / 6%), 0 2px 4px 0 oklch(0 0 0 / 4%);
+  --shadow-border-hover:
+    0 0 0 1px oklch(0 0 0 / 8%), 0 1px 2px -1px oklch(0 0 0 / 8%), 0 2px 4px 0 oklch(0 0 0 / 6%);
+
+  /* Icon tile: the shadow ring, a tighter lift so a 36–44px tile looks
+     set on the card rather than floating, and a 1px top highlight that
+     reads as a bevel on tinted pages. */
+  --shadow-tile:
+    0 0 0 1px oklch(0 0 0 / 7%), 0 1px 1px oklch(0 0 0 / 4%), 0 2px 3px -1px oklch(0 0 0 / 6%),
+    inset 0 1px 0 oklch(1 0 0 / 70%);
+
+  /* App tile on a project wallpaper (/projects). It sits on a photo, not on
+     the page, so it is the same frosted white in every theme. */
+  --tile-on-image: oklch(1 0 0 / 82%);
+  --on-image: oklch(1 0 0); /* marks drawn over a photo */
+  --shadow-tile-on-image:
+    0 0 0 1px oklch(1 0 0 / 40%), 0 10px 24px -8px oklch(0.2 0.1 290 / 45%),
+    0 2px 6px oklch(0.2 0.1 290 / 20%), inset 0 1px 0 oklch(1 0 0 / 90%);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.105 0 0);
+  --background-panel: oklch(0.13 0 0);
+  --background-elevated: oklch(0.16 0 0);
+  --background-hover: oklch(0.19 0 0);
+  --background-popover: oklch(0.14 0 0);
+  --background-overlay: oklch(0 0 0 / 60%);
+
+  --foreground-strong: oklch(0.94 0 0); /* 17.2:1 on page */
+  --foreground: oklch(0.85 0 0); /* 13:1 on page */
+  --foreground-muted: oklch(0.65 0 0); /* 6:1 on elevated */
+  --foreground-subtle: oklch(0.6 0 0); /* 4.9:1 on elevated */
+  --foreground-ghost: oklch(0.42 0 0); /* disabled and placeholder only */
+
+  --border-subtle: oklch(1 0 0 / 5%);
+  --border: oklch(1 0 0 / 8%);
+  --border-strong: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.6 0 0); /* 5.2:1 on page */
+  --image-outline: oklch(1 0 0 / 10%);
+
+  /* Lighter brand with dark text: white on a bright violet fails, so the
+     pairing flips. Every state clears 4.5:1 under brand-foreground. */
+  --brand: oklch(0.66 0.19 302);
+  --brand-hover: oklch(0.62 0.21 302);
+  --brand-active: oklch(0.6 0.22 302);
+  --brand-foreground: oklch(0.14 0.02 302);
+  --brand-muted: oklch(0.66 0.19 302 / 12%);
+  --brand-muted-foreground: oklch(0.78 0.11 302);
+
+  --success: oklch(0.62 0.16 145);
+  --warning: oklch(0.72 0.145 75);
+  --destructive: oklch(0.66 0.19 25);
+
+  /* Shadows barely show on dark surfaces, so they run heavier; borders do
+     most of the separation work. */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 40%), 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 45%), 0 2px 4px -1px oklch(0 0 0 / 30%);
+  --shadow-lg: 0 16px 40px -8px oklch(0 0 0 / 55%), 0 4px 10px -2px oklch(0 0 0 / 35%);
+
+  /* Slightly darker so the dots don't glow against the dark page. */
+  --traffic-close: oklch(0.64 0.18 25);
+  --traffic-minimize: oklch(0.78 0.14 80);
+  --traffic-zoom: oklch(0.69 0.16 145);
+  --traffic-edge: oklch(0 0 0 / 25%);
+
+  /* Depth shadows vanish on a dark page, so the ring is all that's left. */
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 8%);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 13%);
+
+  /* On dark the ring carries the edge; the highlight is faint and the drop
+     shadow sits under the tile where the card's lighter surface shows it. */
+  --shadow-tile:
+    0 0 0 1px oklch(1 0 0 / 9%), 0 1px 2px oklch(0 0 0 / 40%), inset 0 1px 0 oklch(1 0 0 / 6%);
+}
+
+/* Tints. Light themes that keep :root's lines, brand and status colors and
+   swap the surfaces and text for one hue each. Surfaces carry chroma
+   0.013–0.026 so the page reads as colored paper, not a colored fill; text
+   carries a trace of the same hue so it sits in the page instead of on it.
+   Measured, same in all three: strong 16.6:1 and body 13.3:1 on page,
+   muted 6.4:1 and subtle 4.8:1 on elevated, ring 4.6:1 on page. */
+
+[data-theme='sky'] {
+  --background: oklch(0.97 0.016 232);
+  --background-panel: oklch(0.963 0.018 232);
+  --background-elevated: oklch(0.95 0.02 232);
+  --background-hover: oklch(0.92 0.026 232);
+  --background-popover: oklch(0.985 0.006 232);
+
+  --foreground-strong: oklch(0.2 0.025 232);
+  --foreground: oklch(0.28 0.025 232);
+  --foreground-muted: oklch(0.45 0.028 232);
+  --foreground-subtle: oklch(0.515 0.025 232);
+  --foreground-ghost: oklch(0.7 0.02 232);
+  --ring: oklch(0.54 0.025 232);
+}
+
+[data-theme='rose'] {
+  --background: oklch(0.97 0.013 12);
+  --background-panel: oklch(0.963 0.014 12);
+  --background-elevated: oklch(0.95 0.016 12);
+  --background-hover: oklch(0.92 0.021 12);
+  --background-popover: oklch(0.985 0.005 12);
+
+  --foreground-strong: oklch(0.2 0.02 12);
+  --foreground: oklch(0.28 0.02 12);
+  --foreground-muted: oklch(0.45 0.022 12);
+  --foreground-subtle: oklch(0.515 0.02 12);
+  --foreground-ghost: oklch(0.7 0.016 12);
+  --ring: oklch(0.54 0.02 12);
+}
+
+[data-theme='mint'] {
+  --background: oklch(0.97 0.016 168);
+  --background-panel: oklch(0.963 0.018 168);
+  --background-elevated: oklch(0.95 0.02 168);
+  --background-hover: oklch(0.92 0.026 168);
+  --background-popover: oklch(0.985 0.006 168);
+
+  --foreground-strong: oklch(0.2 0.022 168);
+  --foreground: oklch(0.28 0.022 168);
+  --foreground-muted: oklch(0.45 0.024 168);
+  --foreground-subtle: oklch(0.515 0.022 168);
+  --foreground-ghost: oklch(0.7 0.018 168);
+  --ring: oklch(0.54 0.022 168);
+}
+
+/* Contribution graph (/projects). Empty days take the hover surface so the
+   grid reads on every page; active days step through the brand violet,
+   mixed into that surface so each theme keeps its own ramp. */
+:root,
+.dark {
+  --graph-0: var(--background-hover);
+  --graph-1: color-mix(in oklch, var(--brand) 32%, var(--graph-0));
+  --graph-2: color-mix(in oklch, var(--brand) 55%, var(--graph-0));
+  --graph-3: color-mix(in oklch, var(--brand) 78%, var(--graph-0));
+  --graph-4: var(--brand);
+}
+
+/* Secondary text, between body and muted (neutral-700 on light). Mixed
+   from the theme's own text tokens, so every tint keeps its hue. */
+:root,
+.dark {
+  --foreground-secondary: color-mix(in oklch, var(--foreground) 30%, var(--foreground-muted));
+}
+
+/* Code colors, after VS Code's Light+ and Dark+ themes. Diagrams in posts
+   color their mono labels with these, so a path reads like a string and a
+   host like a type, the same as in the editor. Tints use the light set. */
+:root {
+  --code-keyword: oklch(0.5 0.24 264); /* #0000ff, softened */
+  --code-string: oklch(0.47 0.17 27); /* #a31515 */
+  --code-type: oklch(0.54 0.09 222); /* #267f99 */
+  --code-function: oklch(0.49 0.08 80); /* #795e26 */
+  --code-comment: oklch(0.52 0.15 142); /* #008000 */
+}
+.dark {
+  --code-keyword: oklch(0.68 0.11 247); /* #569cd6 */
+  --code-string: oklch(0.72 0.08 50); /* #ce9178 */
+  --code-type: oklch(0.76 0.12 176); /* #4ec9b0 */
+  --code-function: oklch(0.88 0.08 104); /* #dcdcaa */
+  --code-comment: oklch(0.63 0.1 135); /* #6a9955 */
+}
+
+/* Spotify's green, for its mark and the player's progress in the footer. */
+:root {
+  --spotify: oklch(0.68 0.17 151); /* #1db954 */
+}
+
+/* 4. shadcn bridge --------------------------------------------------------- */
+/* Pointers only, no values. Declared on .dark too, so each var() resolves
+   against that theme's tokens even when .dark sits below the root. */
+
+:root,
+.dark {
+  --primary: var(--foreground-strong);
+  --primary-foreground: var(--background);
+  --secondary: var(--background-elevated);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--background-panel);
+  --muted-foreground: var(--foreground-muted);
+  --accent: var(--background-hover);
+  --accent-foreground: var(--foreground);
+  --card: var(--background-elevated);
+  --card-foreground: var(--foreground);
+  --popover: var(--background-popover);
+  --popover-foreground: var(--foreground);
+}
+
+/* 5. Tailwind registration ------------------------------------------------- */
+/* `inline` writes var(--token) straight into each utility, so the theme
+   switch flows through without Tailwind re-declaring anything. */
+
+@theme inline {
+  /* Ours */
+  --color-background: var(--background);
+  --color-background-panel: var(--background-panel);
+  --color-background-elevated: var(--background-elevated);
+  --color-background-hover: var(--background-hover);
+  --color-background-popover: var(--background-popover);
+  --color-background-overlay: var(--background-overlay);
+
+  --color-foreground-strong: var(--foreground-strong);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-foreground-ghost: var(--foreground-ghost);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-image-outline: var(--image-outline);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
+
+  --color-code-keyword: var(--code-keyword);
+  --color-spotify: var(--spotify);
+  --color-on-image: var(--on-image);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+
+  --color-graph-0: var(--graph-0);
+  --color-graph-1: var(--graph-1);
+  --color-graph-2: var(--graph-2);
+  --color-graph-3: var(--graph-3);
+  --color-graph-4: var(--graph-4);
+
+  --color-traffic-close: var(--traffic-close);
+  --color-traffic-minimize: var(--traffic-minimize);
+  --color-traffic-zoom: var(--traffic-zoom);
+  --color-traffic-edge: var(--traffic-edge);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* shadcn */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+}
+
+/* 6. Base styles ----------------------------------------------------------- */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--foreground-strong);
+    text-wrap: balance;
+  }
+
+  /* Tailwind v4 dropped the pointer cursor on buttons. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--foreground-strong);
+    color: var(--background);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* 7. Component styles ------------------------------------------------------ */
+
+/* Section label: the small italic line above each block ("Things I've
+   built", "By the numbers", a year on /writing). One place, every page. */
+@utility section-label {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--foreground-muted);
+}
+
+@layer components {
+  /* Link preview card. Opens over 200ms and closes over 150ms. Everyone
+     gets the fade. Movement, scale and blur run only for people who have not
+     asked their OS to reduce motion. */
+  .link-preview-popup {
+    transform-origin: var(--transform-origin);
+    transition: opacity 200ms var(--ease-out);
+  }
+  .link-preview-popup[data-starting-style],
+  .link-preview-popup[data-ending-style] {
+    opacity: 0;
+  }
+  .link-preview-popup[data-ending-style] {
+    transition-duration: 150ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .link-preview-popup {
+      transition-property: opacity, scale, translate, filter;
+    }
+
+    /* Enter: rise 8px away from the link, grow from 0.96, sharpen from blur. */
+    .link-preview-popup[data-starting-style] {
+      scale: 0.96;
+      translate: 0 8px;
+      filter: blur(4px);
+    }
+    .link-preview-popup[data-side='bottom'][data-starting-style] {
+      translate: 0 -8px;
+    }
+
+    /* Exit: smaller and quicker, sinking back toward the link. */
+    .link-preview-popup[data-ending-style] {
+      scale: 0.99;
+      translate: 0 4px;
+      filter: blur(2px);
+    }
+    .link-preview-popup[data-side='bottom'][data-ending-style] {
+      translate: 0 -4px;
+    }
+
+    /* The photo settles from a slight zoom while the card opens. */
+    .link-preview-image {
+      transition: scale 400ms var(--ease-out);
+    }
+    .link-preview-popup[data-starting-style] .link-preview-image {
+      scale: 1.06;
+    }
+  }
+
+  /* Theme switcher: five bare dots, no frame. The current theme's dot is
+     full size (14px); the rest sit at 10px and grow a little on hover.
+     Which one is current is read off <html data-theme>, so it's right on
+     first paint. Each dot carries an inset hairline, the only edge it has,
+     so the white dot reads on white and charcoal on dark; forced colors
+     keep the transparent outline. */
+  .theme-swatch {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .theme-dot {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    box-shadow: inset 0 0 0 1px var(--border);
+    scale: 0.714;
+    transition: scale 300ms var(--ease-out);
+  }
+  .theme-dot[data-swatch='dark'] {
+    background: var(--swatch-dark);
+  }
+  .theme-dot[data-swatch='light'] {
+    background: var(--swatch-light);
+  }
+  .theme-dot[data-swatch='sky'] {
+    background: var(--swatch-sky);
+  }
+  .theme-dot[data-swatch='rose'] {
+    background: var(--swatch-rose);
+  }
+  .theme-dot[data-swatch='mint'] {
+    background: var(--swatch-mint);
+  }
+  @media (hover: hover) {
+    .theme-swatch:hover .theme-dot {
+      scale: 0.857;
+    }
+  }
+  [data-theme='dark'] .theme-dot[data-swatch='dark'],
+  [data-theme='light'] .theme-dot[data-swatch='light'],
+  [data-theme='sky'] .theme-dot[data-swatch='sky'],
+  [data-theme='rose'] .theme-dot[data-swatch='rose'],
+  [data-theme='mint'] .theme-dot[data-swatch='mint'] {
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-dot {
+      transition: none;
+    }
+  }
+
+  /* Navbar links: plain text. Muted, stepping up to strong on hover; the
+     current page is strong. */
+  .nav-link {
+    color: var(--foreground-muted);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms var(--ease-out);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--foreground-strong);
+  }
+  @media (hover: hover) {
+    .nav-link:hover {
+      color: var(--foreground-strong);
+    }
+  }
+
+  /* The header holds still through page transitions: it is its own view
+     transition layer, shown live (no old snapshot, no cross-fade), so the
+     nav pill's slide is the only motion in it. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  /* Skip link: off screen until a keyboard user tabs onto it. */
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: var(--z-toast);
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--background-popover);
+    color: var(--foreground-strong);
+    box-shadow: var(--shadow-border), var(--shadow-md);
+    translate: 0 calc(-100% - 24px);
+  }
+  .skip-link:focus {
+    translate: 0 0;
+  }
+
+  /* Project card, inside its transparent .project-frame. A shadow ring in
+     place of a border; the transparent
+     border is the edge forced-colors mode draws. Hover firms the ring. */
+  /* Press: a large surface, so it gives only to 0.99. */
+  .project-frame {
+    transition: scale 150ms var(--ease-out);
+  }
+  .project-frame:active {
+    scale: 0.99;
+  }
+
+  .project-card {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border);
+    transition: box-shadow 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .project-frame:hover .project-card {
+      box-shadow: var(--shadow-border-hover);
+    }
+  }
+
+  /* Icon tile. Sits one step above whatever surface holds it. */
+  .icon-tile {
+    border: 1px solid transparent;
+    background-color: var(--background-popover);
+    box-shadow: var(--shadow-tile);
+  }
+
+  /* Showcase card (/projects). The wallpaper eases in a little on hover
+     where a pointer can hover and motion is welcome. */
+  .showcase-wallpaper {
+    transition: scale 500ms var(--ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-frame:hover .showcase-wallpaper {
+      scale: 1.04;
+    }
+  }
+
+  .showcase-tile {
+    border: 1px solid transparent;
+    background-color: var(--tile-on-image);
+    box-shadow: var(--shadow-tile-on-image);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Browser window on the showcase wallpaper: macOS Chrome drawn small.
+     The window is a size container and every measure inside is in cqw,
+     so tab, address bar and page shrink together with the card. Corners
+     stay plain px: a modest radius that doesn't grow with the window. */
+  .browser-window {
+    container-type: inline-size;
+    overflow: hidden;
+    border: 1px solid transparent; /* edge in forced-colors mode */
+    border-radius: 6px;
+    background-color: var(--background-elevated);
+    box-shadow: var(--shadow-border), var(--shadow-lg);
+    transition: translate 500ms var(--ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-frame:hover .browser-window {
+      translate: 0 -1.5%;
+    }
+  }
+
+  /* Tab strip: lights, one active tab, then the new-tab plus */
+  .browser-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 2cqw;
+    height: 7.5cqw;
+    padding-inline: 3cqw;
+    color: var(--foreground-subtle);
+  }
+  .browser-lights {
+    display: flex;
+    gap: 1.4cqw;
+    align-self: center;
+    margin-right: 1cqw;
+  }
+  .browser-light {
+    width: 2.2cqw;
+    height: 2.2cqw;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 0.5px var(--traffic-edge);
+  }
+  .browser-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    width: 36cqw;
+    height: 5.6cqw;
+    padding-inline: 2cqw 1.4cqw;
+    border-radius: 4px 4px 0 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 2.6cqw;
+    line-height: 1;
+  }
+  /* The flared feet where Chrome's active tab meets the toolbar */
+  .browser-tab::before,
+  .browser-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 4px;
+    height: 4px;
+  }
+  .browser-tab::before {
+    left: -4px;
+    background: radial-gradient(circle at 0 0, transparent 3.5px, var(--background) 4px);
+  }
+  .browser-tab::after {
+    right: -4px;
+    background: radial-gradient(circle at 100% 0, transparent 3.5px, var(--background) 4px);
+  }
+  .browser-tab svg,
+  .browser-tabs > svg {
+    flex-shrink: 0;
+    width: 2.4cqw;
+    height: 2.4cqw;
+  }
+  .browser-tabs > svg {
+    align-self: center;
+    margin-left: 0.6cqw;
+  }
+
+  /* Toolbar: back, forward, reload, the address bar and the menu */
+  .browser-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    height: 8cqw;
+    padding-inline: 2.4cqw;
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--foreground-subtle);
+  }
+  .browser-toolbar svg {
+    flex-shrink: 0;
+    width: 3cqw;
+    height: 3cqw;
+  }
+  .browser-omnibox {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1.2cqw;
+    min-width: 0;
+    height: 5.4cqw;
+    padding-inline: 2.2cqw;
+    border-radius: 9999px;
+    background-color: var(--background-elevated);
+    color: var(--foreground-muted);
+    font-size: 2.6cqw;
+    line-height: 1;
+  }
+  .browser-omnibox svg {
+    width: 2.4cqw;
+    height: 2.4cqw;
+  }
+  /* A repository's social card, laid out like the image GitHub generates
+     when a repo link is shared, drawn in our tokens so it follows the
+     theme. Type only, no color: hierarchy comes from size and the three
+     text tones. Sizes in cqw of the browser window it sits in. */
+  .repo-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--background);
+  }
+  .repo-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6.5cqw 7cqw 6cqw;
+  }
+  .repo-card-owner {
+    color: var(--foreground-subtle);
+    font-size: 4cqw;
+    line-height: 1.2;
+  }
+  .repo-card-name {
+    color: var(--foreground-strong);
+    font-size: 6.4cqw;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .repo-card-description {
+    max-width: 64cqw;
+    margin-top: 2.6cqw;
+    color: var(--foreground-muted);
+    font-size: 2.8cqw;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .repo-card-mark {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 11cqw;
+    height: 11cqw;
+    border-radius: 6px;
+  }
+  .repo-card-stats {
+    display: flex;
+    gap: 4.5cqw;
+    color: var(--foreground-subtle);
+    font-size: 2.5cqw;
+    line-height: 1.2;
+  }
+  .repo-card-stats svg {
+    width: 2.8cqw;
+    height: 2.8cqw;
+  }
+  .repo-card-stat-value {
+    color: var(--foreground);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Message card (/contact). Same ring as the project card, no hover:
+     the card holds a form, so it isn't a link. */
+  .contact-card {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border);
+  }
+
+  /* Building badge: a quiet ring on the page surface. */
+  .stage-badge-building {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border);
+  }
+
+  /* Contribution graph. Below sm the year scrolls sideways; the left edge
+     fades so the earlier weeks read as more to see. */
+  .graph-scroll {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .graph-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  @media (width < 40rem) {
+    .graph-scroll {
+      mask-image: linear-gradient(to right, transparent, black 2.5rem);
+    }
+  }
+  /* Cells: hovering the grid dims every day except the one under the
+     pointer, which lifts and takes a ring. Hover is frequent, so both stay
+     at 150ms or under. */
+  .graph-cell {
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 120ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .graph-grid:hover .graph-cell {
+      opacity: 0.45;
+    }
+    .graph-grid .graph-cell:hover {
+      opacity: 1;
+      scale: 1.35;
+      outline: 1px solid var(--foreground-subtle);
+      outline-offset: 0;
+      transition-duration: 80ms, 120ms;
+    }
+  }
+
+  /* Load: each cell rises in, a week at a time from the left and a day at
+     a time down the column, about 0.9s for the year. It waits for the page
+     reveal to uncover the graph (--graph-start), so the cells rise in view
+     rather than under the mask. `backwards` fill so the hover opacity
+     still applies once a cell has landed. Reduced motion: none. */
+  .graph-grid,
+  .graph-months {
+    --graph-start: calc(var(--page-enter-delay) + 250ms);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .graph-cell {
+      animation: graph-cell-in 450ms var(--ease-out) backwards;
+      animation-delay: calc(var(--graph-start) + var(--w) * 14ms + var(--d) * 18ms);
+    }
+    .graph-months {
+      animation: graph-fade-in 600ms var(--ease-out) calc(var(--graph-start) + 200ms) backwards;
+    }
+  }
+}
+
+/* Writing ------------------------------------------------------------------ */
+
+@layer components {
+  /* Post row (home, /writing). A quiet surface comes up under the row on
+     hover where a pointer can hover, and the page mark lifts and tilts a
+     little, like a sheet picked off a pile. Hover is frequent: 150ms for
+     the surface, 300ms for the mark so it settles rather than snaps. */
+  .post-row {
+    transition:
+      background-color 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+  .post-row:active {
+    scale: 0.99;
+  }
+  .post-thumb {
+    transition:
+      translate 300ms var(--ease-out),
+      rotate 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .post-row:hover {
+      background-color: var(--background-elevated);
+    }
+    .post-row:hover .post-thumb {
+      box-shadow: var(--shadow-tile), var(--shadow-md);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .post-row:hover .post-thumb {
+      translate: 0 -2px;
+      rotate: -3deg;
+    }
+  }
+
+  /* Search (/writing): the old site's pill inside a ringed frame. The frame
+     firms its edge on hover and while the field has focus, and the pill
+     steps down to the page surface as you type. */
+  .search-frame {
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .search-frame [data-slot='input-group'] {
+    transition: background-color 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .search-frame:hover {
+      border-color: var(--border-strong);
+    }
+  }
+  .search-frame:focus-within {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 3px var(--border-subtle);
+  }
+  .search-frame:focus-within [data-slot='input-group'] {
+    background-color: var(--background-panel);
+  }
+  .search-frame:has(input:not(:placeholder-shown)) [data-slot='kbd'] {
+    opacity: 0;
+  }
+  .search-frame [data-slot='kbd'] {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  /* Copy button: copy and check cross-fade in place, with a little scale
+     and blur, so the swap reads as one icon changing its mind. */
+  .copy-icon {
+    transition:
+      opacity 300ms var(--ease-out),
+      scale 300ms var(--ease-out),
+      filter 300ms var(--ease-out);
+  }
+  .copy-icon-done,
+  .copy-button[data-copied] .copy-icon-idle {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
+  }
+  .copy-button[data-copied] .copy-icon-done {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+
+  /* Code card: a transparent card with the cards' ring and a soft drop.
+     Inside, a raised header card with its own ring holds the label and the
+     copy button; the code sits below on the page surface. Long lines
+     scroll inside the card, never the page. */
+  .code-figure {
+    margin-block: 1.75rem;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-border), var(--shadow-xs);
+  }
+  .code-header {
+    margin: 0.25rem 0.25rem 0;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    background-color: var(--background-panel);
+    box-shadow: var(--shadow-border), var(--shadow-xs);
+  }
+  .code-figure pre {
+    overflow-x: auto;
+    padding-block: 1rem 1.125rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    line-height: var(--text-code--line-height);
+    scrollbar-width: thin;
+  }
+  .code-figure pre > code {
+    display: grid;
+    min-width: max-content;
+  }
+  .code-figure [data-line] {
+    padding-inline: 1.125rem;
+  }
+
+  /* Shiki writes both palettes as variables on every token; light themes
+     read one, dark reads the other. */
+  .code-editor [data-line] span {
+    color: var(--shiki-light);
+  }
+  .dark .code-editor [data-line] span {
+    color: var(--shiki-dark);
+  }
+
+  /* Commands read as typed text, in the secondary color. */
+  .code-terminal [data-line] span {
+    color: var(--foreground-secondary);
+  }
+  /* The prompt, drawn before each command so copying takes the command
+     alone. One mono string colored per part: user@host green, ":" and "$"
+     in the text color, "~" blue. Each stop is counted in ch. */
+  .code-terminal [data-line]::before {
+    content: 'darshil@ubuntu:~$ ';
+    background: linear-gradient(
+      to right,
+      var(--code-comment) 0 14ch,
+      var(--foreground-subtle) 14ch 15ch,
+      var(--code-keyword) 15ch 16ch,
+      var(--foreground-subtle) 16ch
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+
+  /* Post body. Reading size and color follow the home page's prose; headings
+     step down the scale and keep their spacing on the side of what they
+     introduce. */
+  .post-prose {
+    color: var(--foreground-muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .post-prose > * + * {
+    margin-top: 1.25rem;
+  }
+  .post-prose h2 {
+    margin-top: 3rem;
+    color: var(--foreground-secondary);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 500;
+    scroll-margin-top: 2.5rem;
+  }
+  .post-prose h3 {
+    margin-top: 2.25rem;
+    color: var(--foreground-secondary);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    font-weight: 500;
+  }
+  .post-prose h2 + *,
+  .post-prose h3 + * {
+    margin-top: 0.75rem;
+  }
+  .post-prose strong {
+    color: var(--foreground-secondary);
+    font-weight: 500;
+  }
+  .post-prose a {
+    color: var(--foreground-secondary);
+    text-decoration: underline dotted 1.5px var(--foreground-ghost);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 150ms var(--ease-out);
+  }
+  .post-prose a:hover {
+    text-decoration-color: var(--foreground-subtle);
+  }
+  .post-prose ul,
+  .post-prose ol {
+    padding-left: 1.25rem;
+  }
+  .post-prose ul {
+    list-style: disc;
+  }
+  .post-prose ol {
+    list-style: decimal;
+  }
+  .post-prose li + li {
+    margin-top: 0.5rem;
+  }
+  .post-prose li::marker {
+    color: var(--foreground-ghost);
+  }
+  .post-prose blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 1rem;
+  }
+  .post-prose hr {
+    border-color: var(--border);
+    margin-block: 2.5rem;
+  }
+  .post-prose img {
+    border-radius: 0.75rem;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  /* Headings link to themselves. A numbered step puts its number in a
+     small tile, hanging into the margin on wide screens so the text keeps
+     the column's left edge. */
+  /* Every h2 runs a hairline to the right edge of the column, so a new
+     section reads as a break without a divider of its own. */
+  .post-anchor {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .post-prose .post-anchor {
+    color: inherit;
+    text-decoration: none;
+  }
+  .post-anchor::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    margin-left: 0.25rem;
+    background-color: var(--border-subtle);
+  }
+  .post-step-number {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.4375rem;
+    color: var(--foreground-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  @media (width >= 64rem) {
+    .post-step .post-anchor {
+      margin-left: -2.25rem;
+    }
+  }
+
+  /* Note: an aside one step above the page. */
+  .post-prose .post-note p {
+    margin: 0;
+  }
+
+  /* Inline code: a small chip on the elevated surface. */
+  .post-prose :not(pre) > code {
+    border-radius: 0.375rem;
+    background-color: var(--background-elevated);
+    padding: 0.125rem 0.375rem;
+    color: var(--foreground-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Diagrams in posts --------------------------------------------------------- */
+
+@layer components {
+  /* The figure breaks out of the reading column on wide screens. A
+     transparent card: the page shows through, a hairline ring marks the
+     edge. Below that it scrolls sideways inside itself rather than
+     shrinking its labels. Shapes and lines wobble through an SVG filter
+     (Diagram), so they read as drawn by hand; text stays crisp. */
+  .diagram {
+    margin-block: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    .diagram {
+      margin-inline: -3rem;
+    }
+  }
+  .diagram-scroll {
+    overflow-x: auto;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-border), var(--shadow-xs);
+    padding: 1.75rem 1.5rem;
+    scrollbar-width: thin;
+  }
+  .diagram figcaption {
+    color: var(--foreground-subtle);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    text-align: center;
+  }
+
+  .dg-box {
+    fill: transparent;
+    stroke: var(--foreground-ghost);
+    stroke-width: 1.25;
+  }
+  .dg-box-accent {
+    fill: color-mix(in oklch, var(--code-keyword) 7%, transparent);
+    stroke: var(--code-keyword);
+  }
+  .dg-zone {
+    fill: none;
+    stroke: color-mix(in oklch, var(--code-keyword) 55%, transparent);
+    stroke-width: 1.25;
+    stroke-dasharray: 5 5;
+  }
+  .dg-name {
+    fill: var(--foreground-secondary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .dg-sub {
+    fill: var(--foreground-subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .dg-tone-string {
+    fill: var(--code-string);
+  }
+  .dg-tone-type {
+    fill: var(--code-type);
+  }
+  .dg-tone-keyword {
+    fill: var(--code-keyword);
+  }
+  .dg-tone-function {
+    fill: var(--code-function);
+  }
+  .dg-comment {
+    fill: var(--code-comment);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .dg-wire {
+    fill: none;
+    stroke: var(--foreground-ghost);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+  }
+  .dg-arrowhead {
+    fill: none;
+    stroke: var(--foreground-ghost);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dg-wire-accent {
+    stroke: var(--code-keyword);
+  }
+  .dg-dot {
+    fill: var(--foreground-ghost);
+  }
+  .dg-dot-accent {
+    fill: var(--code-keyword);
+  }
+
+  /* Entrance, once, when the diagram scrolls into view (DiagramReveal).
+     Boxes fade up 6px a column at a time, 90ms apart; each connector draws
+     from its source as the column before it lands. */
+  [data-reveal] .dg-item {
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 400ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-reveal] .dg-wire {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 450ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms + 60ms);
+  }
+  [data-reveal='ready'] .dg-item {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  [data-reveal='ready'] .dg-wire {
+    stroke-dashoffset: 1;
+  }
+  /* Arrowheads wait for their line. */
+  [data-reveal='ready'] .dg-wire {
+    marker-end: none;
+  }
+}
+
+/* View transitions -------------------------------------------------------- */
+/* A post's title morphs between its row and the post heading (PostRow,
+   PostHeader). 400ms reads as one object moving; the brief blur hides the
+   text being scaled mid-flight. The rest of the page cross-fades on the
+   browser's default. */
+::view-transition-group(.morph) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: morph-blur;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes morph-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+
+/* Footer ------------------------------------------------------------------- */
+
+@layer components {
+  /* Spotify pill: transparent, edged by the cards' ring. Static. */
+  .now-playing {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border), var(--shadow-xs);
+  }
+  .now-playing-mark {
+    filter: drop-shadow(0 1px 2px oklch(0 0 0 / 35%));
+  }
+
+  /* Stats panel: one transparent card with the cards' ring; hairlines
+     split it into cells. */
+  .stats-panel {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border), var(--shadow-xs);
+  }
+  /* Each cell takes the panel surface under a pointer. */
+  .stat-cell {
+    transition: background-color 150ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .stat-cell:hover {
+      background-color: var(--background-panel);
+    }
+  }
+  .stat-status,
+  .stat-chip {
+    border: 1px solid transparent;
+    background-color: var(--background);
+    box-shadow: var(--shadow-border);
+  }
+}
+
+/* Signature: writes itself in from the left as it scrolls into view,
+   tied to scroll where the browser supports it. The range ends the moment
+   the whole signature is on screen ("entry 100%"): the footer sits at the
+   bottom of the page, so any later point may never be reached and would
+   leave the last letters clipped. Elsewhere, and with reduced motion, it
+   is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .signature {
+      animation: signature-write linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes signature-write {
+  /* Negative insets leave room for the script's swashes and descenders. */
+  from {
+    clip-path: inset(-50% 100% -50% -20%);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(-50% -20% -50% -20%);
+    opacity: 1;
+  }
+}
+
+/* Smooth jump for in-page links such as "Back to top". */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Live status: the dot breathes while numbers come from PostHog. */
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: live-dot 2s var(--ease-out) infinite;
+  }
+}
+@keyframes live-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--success) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* Product links: the arrow waits off to the side and slides in on hover
+   or focus. */
+.footer-arrow {
+  opacity: 0;
+  translate: -2px 2px;
+  transition:
+    opacity 150ms var(--ease-out),
+    translate 150ms var(--ease-out);
+}
+a:focus-visible .footer-arrow {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (hover: hover) {
+  a:hover .footer-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Fade up: the contact form's success state rising into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 450ms var(--ease-out) backwards;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Page transitions (PageTransition, the only place pages animate).
+
+   Leaving: the old page is a still snapshot, so it can blur cheaply. It
+   softens, fades and lifts 8px in 180ms, quick so it never competes with
+   what's arriving.
+
+   Arriving: the new page is written in from the top down. A mask with a
+   soft edge grows from nothing to the bottom of the viewport while the
+   page fades in and settles 8px, so lines land one after another. It
+   starts 80ms in, while the old page is still leaving, so there's no
+   blank frame. No blur here: this is the live page, and blurring it while
+   the graph's cells animate would repaint every frame.
+
+   The wrapper reaches 3rem past the text column at lg (padding pulls the
+   content back), the widest any block breaks out, so the mask never clips
+   the graph, cards or diagrams. The mask lives only in the keyframes, so
+   nothing is left on the page once it lands. The same reveal plays on
+   first load.
+
+   Reduced motion: both become a plain 150ms opacity fade. */
+:root {
+  --page-exit: 180ms;
+  --page-enter: 750ms;
+  --page-enter-delay: 80ms;
+  --reveal-edge: 200px;
+}
+.page-reveal {
+  animation: page-fade 150ms var(--ease-out) backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-reveal {
+    animation: page-reveal var(--page-enter) var(--ease-out) var(--page-enter-delay) backwards;
+  }
+}
+@keyframes page-reveal {
+  from {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--reveal-edge)), transparent);
+    mask-repeat: no-repeat;
+    mask-size: 100% 0;
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--reveal-edge)), transparent);
+    mask-repeat: no-repeat;
+    mask-size: 100% calc(100vh + var(--reveal-edge));
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+::view-transition-group(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: page-out var(--page-exit) var(--ease-out) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out) {
+    animation: page-fade 150ms var(--ease-out) reverse both !important;
+  }
+}
+
+@keyframes graph-cell-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes graph-fade-in {
+  from {
+    opacity: 0;
+  }
+}
