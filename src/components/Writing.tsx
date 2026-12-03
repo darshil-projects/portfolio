@@ -1,14 +1,14 @@
 import { IconBookmark } from '@tabler/icons-react';
-import { MDXRemote } from 'next-mdx-remote/rsc';
-import rehypePrettyCode from 'rehype-pretty-code';
 import { MoreLink } from '@/components/blocks/more-link';
-import { PostRow } from '@/components/blocks/post-row';
-import { mdxComponents } from '@/components/blocks/writing/mdx-components';
-import { PostContents } from '@/components/blocks/writing/post-contents';
+import { PostRow } from '@/components/blocks/writing/post-row';
+import { compilePost } from '@/components/blocks/writing/article/post-body';
+import { PostContents } from '@/components/blocks/writing/article/post-contents';
 import { PostFilter } from '@/components/blocks/writing/post-filter';
-import { PostHeader } from '@/components/blocks/writing/post-header';
+import { PostHeader } from '@/components/blocks/writing/article/post-header';
 import { NoteDivider } from '@/components/layout/note-divider';
-import type { Post, PostMeta } from '@/types/post';
+import { PageHeader } from '@/components/layout/page-header';
+import { PAGES } from '@/data/pages';
+import type { Post, PostMeta } from '@/lib/posts';
 
 // Home: the latest posts and a link to the rest. Hidden until the first
 // post is published.
@@ -28,7 +28,7 @@ export function WritingSection({ posts }: { posts: PostMeta[] }) {
         ))}
       </ul>
       <div className="mt-1">
-        <MoreLink href="/writing">See all writing</MoreLink>
+        <MoreLink href={PAGES.writing.path}>See all writing</MoreLink>
       </div>
     </section>
   );
@@ -39,18 +39,12 @@ export function WritingSection({ posts }: { posts: PostMeta[] }) {
 export function WritingIndex({ posts }: { posts: PostMeta[] }) {
   return (
     <div className="flex flex-col gap-12">
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-heading-sm font-medium">Writing</h1>
-          <p className="text-body text-foreground-muted">
-            Some things I figured out. Worth writing down.
-          </p>
-        </div>
+      <PageHeader {...PAGES.writing}>
         <p className="text-body text-foreground-muted">
           I write when something clicks hard enough that it would be a waste not to. Each post
           explains one thing the way I wish someone had explained it to me.
         </p>
-      </header>
+      </PageHeader>
       <PostFilter posts={posts} />
     </div>
   );
@@ -58,30 +52,15 @@ export function WritingIndex({ posts }: { posts: PostMeta[] }) {
 
 // /writing/[slug], top to bottom: header (back link, date and tags,
 // title, summary), the sections as a contents list, the post, a closing
-// note, more posts, and the way back. Code is highlighted
-// at build time in VS Code's light and dark palettes; globals.css picks one
-// per theme.
-export function WritingArticle({ post, more }: { post: Post; more: PostMeta[] }) {
+// note, more posts, and the way back.
+export async function WritingArticle({ post, more }: { post: Post; more: PostMeta[] }) {
+  const { body, sections } = await compilePost(post.slug, post.content);
+
   return (
     <article className="flex flex-col gap-12">
       <PostHeader {...post} />
-      <PostContents content={post.content} />
-      <div className="post-prose">
-        <MDXRemote
-          source={post.content}
-          components={mdxComponents}
-          options={{
-            mdxOptions: {
-              rehypePlugins: [
-                [
-                  rehypePrettyCode,
-                  { theme: { light: 'light-plus', dark: 'dark-plus' }, keepBackground: false },
-                ],
-              ],
-            },
-          }}
-        />
-      </div>
+      <PostContents sections={sections} />
+      <div className="post-prose">{body}</div>
       <NoteDivider icon={IconBookmark}>Figured out once. Written down for next time.</NoteDivider>
       <footer className="flex flex-col gap-4">
         {more.length > 0 && (
@@ -99,7 +78,7 @@ export function WritingArticle({ post, more }: { post: Post; more: PostMeta[] })
           </section>
         )}
         <div className="mt-1">
-          <MoreLink href="/writing" back>
+          <MoreLink href={PAGES.writing.path} back>
             Read more writing
           </MoreLink>
         </div>

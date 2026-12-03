@@ -1,9 +1,9 @@
 'use client';
 
 import { useDeferredValue, useState } from 'react';
-import { PostRow } from '@/components/blocks/post-row';
+import { PostRow } from '@/components/blocks/writing/post-row';
 import { PostSearch } from '@/components/blocks/writing/post-search';
-import type { PostMeta } from '@/types/post';
+import type { PostMeta } from '@/lib/posts';
 
 function matches(post: PostMeta, query: string) {
   const text = [post.title, post.summary, ...(post.tags ?? [])].join(' ').toLowerCase();

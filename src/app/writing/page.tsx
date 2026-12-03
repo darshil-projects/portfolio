@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { WritingIndex } from '@/components/Writing';
-import { JsonLd } from '@/components/blocks/json-ld';
-import { PAGES } from '@/lib/pages';
+import { JsonLd } from '@/lib/seo/json-ld';
+import { PAGES } from '@/data/pages';
 import { getAllPosts } from '@/lib/posts';
-import { pageMetadata } from '@/lib/seo';
-import { blogFields, pageGraph } from '@/lib/structured-data';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { blogFields, pageGraph } from '@/lib/seo/structured-data';
 
 export const metadata: Metadata = pageMetadata(PAGES.writing);
 
