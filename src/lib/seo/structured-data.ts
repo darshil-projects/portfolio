@@ -1,8 +1,8 @@
 import { PROJECTS } from '@/data/projects';
-import { PAGES, type PageInfo } from '@/lib/pages';
-import { absoluteUrl, DEFAULT_TITLE } from '@/lib/seo';
-import { PROJECT_LINKS, SITE, SOCIAL } from '@/lib/site';
-import type { PostMeta } from '@/types/post';
+import { PAGES, type PageInfo } from '@/data/pages';
+import { absoluteUrl, DEFAULT_TITLE } from '@/lib/seo/metadata';
+import { AVATAR, PROJECT_LINKS, SITE, SOCIAL } from '@/data/site';
+import { postPage, type PostMeta } from '@/lib/posts';
 
 // schema.org JSON-LD. The layout renders siteGraph() on every page: who I
 // am and what the site is. Each page adds pageGraph() for itself, pointing
@@ -36,7 +36,7 @@ export function siteGraph(): JsonLdGraph {
       '@id': PERSON_ID,
       name: SITE.name,
       url: absoluteUrl('/'),
-      image: absoluteUrl('/images/avatar.jpg'),
+      image: absoluteUrl(AVATAR),
       jobTitle: SITE.role,
       description: SITE.summary,
       email: `mailto:${SITE.email}`,
@@ -108,7 +108,7 @@ export function projectsFields(): Node {
           description: project.brief.find((line) => line.label === 'Approach')?.text,
           creator: person,
           ...(project.preview.kind === 'repo'
-            ? { codeRepository: `https://${project.preview.url}` }
+            ? { codeRepository: `https://github.com/${project.preview.repo}` }
             : {}),
         },
       })),
@@ -118,16 +118,14 @@ export function projectsFields(): Node {
 
 export const contactFields = (): Node => ({ mainEntity: person });
 
-const postUrl = (slug: string) => absoluteUrl(`${PAGES.writing.path}/${slug}`);
-
 export function blogFields(posts: PostMeta[]): Node {
   return {
     author: person,
     publisher: person,
     blogPost: posts.map((post) => ({
       '@type': 'BlogPosting',
-      '@id': `${postUrl(post.slug)}#page`,
-      url: postUrl(post.slug),
+      '@id': `${absoluteUrl(postPage(post).path)}#page`,
+      url: absoluteUrl(postPage(post).path),
       headline: post.title,
       datePublished: post.publishedAt,
     })),
@@ -135,7 +133,7 @@ export function blogFields(posts: PostMeta[]): Node {
 }
 
 export function postFields(post: PostMeta): Node {
-  const url = postUrl(post.slug);
+  const url = absoluteUrl(postPage(post).path);
   return {
     headline: post.title,
     datePublished: post.publishedAt,

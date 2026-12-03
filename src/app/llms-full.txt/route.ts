@@ -1,4 +1,4 @@
-import { llmsFull } from '@/lib/llms';
+import { llmsFull } from '@/lib/seo/llms';
 
 export const dynamic = 'force-static';
 

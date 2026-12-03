@@ -1,15 +1,7 @@
-import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage } from '@/components/blocks/og-image';
-import { PAGES } from '@/lib/pages';
-import { SITE } from '@/lib/site';
+import { PAGES } from '@/data/pages';
+import { SITE } from '@/data/site';
+import { pageOgImage } from '@/lib/seo/og-image';
 
+export { contentType, size } from '@/lib/seo/og-image';
 export const alt = `${SITE.name}, ${SITE.role}`;
-export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
-
-export default function Image() {
-  return renderOgImage({
-    eyebrow: SITE.role,
-    title: SITE.name,
-    description: PAGES.home.description,
-  });
-}
+export default pageOgImage(PAGES.home);

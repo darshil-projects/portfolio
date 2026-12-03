@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { FEED_PATH, type PageInfo } from '@/lib/pages';
-import { SITE, SOCIAL } from '@/lib/site';
+import { FEED_PATH, type PageInfo } from '@/data/pages';
+import { SITE, SOCIAL } from '@/data/site';
 
 // Metadata for every route. The root layout sets the defaults; each page
 // calls pageMetadata(). Next merges metadata shallowly, so a page that sets

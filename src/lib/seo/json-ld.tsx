@@ -1,4 +1,4 @@
-import type { JsonLdGraph } from '@/lib/structured-data';
+import type { JsonLdGraph } from '@/lib/seo/structured-data';
 
 // Structured data as a plain <script>: it is data, not code, so next/script
 // doesn't apply. "<" is escaped so a string in the data can't close the tag.

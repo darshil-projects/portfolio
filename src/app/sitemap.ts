@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { PAGES } from '@/lib/pages';
+import { PAGES } from '@/data/pages';
 import { getAllPosts, postPage } from '@/lib/posts';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/seo/metadata';
 
 // Every page in PAGES plus every published post. Dates come from post
 // frontmatter only; pages without a real date leave lastModified out rather

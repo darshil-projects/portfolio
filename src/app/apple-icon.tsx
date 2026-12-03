@@ -1,4 +1,4 @@
-import { renderAvatarIcon } from '@/components/blocks/og-image';
+import { renderAvatarIcon } from '@/lib/seo/og-image';
 
 // iOS rounds the corners itself, so the square stays square.
 export const size = { width: 180, height: 180 };

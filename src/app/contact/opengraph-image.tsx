@@ -1,11 +1,6 @@
-import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage } from '@/components/blocks/og-image';
-import { PAGES } from '@/lib/pages';
-import { SITE } from '@/lib/site';
+import { PAGES } from '@/data/pages';
+import { ogAlt, pageOgImage } from '@/lib/seo/og-image';
 
-export const alt = `Contact – ${SITE.name}`;
-export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
-
-export default function Image() {
-  return renderOgImage({ eyebrow: SITE.name, ...PAGES.contact });
-}
+export { contentType, size } from '@/lib/seo/og-image';
+export const alt = ogAlt(PAGES.contact);
+export default pageOgImage(PAGES.contact);

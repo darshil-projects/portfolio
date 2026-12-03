@@ -1,4 +1,4 @@
-import { writingFeed } from '@/lib/feed';
+import { writingFeed } from '@/lib/seo/feed';
 
 export const dynamic = 'force-static';
 

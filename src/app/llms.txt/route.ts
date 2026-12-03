@@ -1,4 +1,4 @@
-import { llmsIndex } from '@/lib/llms';
+import { llmsIndex } from '@/lib/seo/llms';
 
 export const dynamic = 'force-static';
 

@@ -1,9 +1,9 @@
 import { PROJECTS } from '@/data/projects';
-import { formatDate } from '@/lib/format-date';
-import { FEED_PATH, PAGES } from '@/lib/pages';
+import { formatDate } from '@/lib/format';
+import { FEED_PATH, PAGES } from '@/data/pages';
 import { getAllPosts, getPost, postPage } from '@/lib/posts';
-import { absoluteUrl } from '@/lib/seo';
-import { BOOKING, SITE, SOCIAL } from '@/lib/site';
+import { absoluteUrl } from '@/lib/seo/metadata';
+import { BOOKING, SITE, SOCIAL } from '@/data/site';
 
 // /llms.txt and /llms-full.txt (llmstxt.org): the site as Markdown for
 // answer engines and agents. Built from the same data as the pages, so it
