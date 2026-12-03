@@ -1,5 +1,5 @@
 import { IconBrandGithub } from '@tabler/icons-react';
-import { PROJECT_LINKS } from '@/lib/site';
+import { PROJECT_LINKS } from '@/data/site';
 
 // "Interwave is open source", carried over from the old projects page as
 // is: GitHub mark in a tile, then name and one line on the same line.

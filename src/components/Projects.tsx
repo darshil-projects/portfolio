@@ -1,12 +1,14 @@
 import { MoreLink } from '@/components/blocks/more-link';
-import { OssBadge } from '@/components/blocks/oss-badge';
-import { ProjectCard } from '@/components/blocks/project-card';
-import { ProjectRow } from '@/components/blocks/project-row';
+import { OssBadge } from '@/components/blocks/projects/oss-badge';
+import { ProjectCard } from '@/components/blocks/projects/project-card';
+import { ProjectRow } from '@/components/blocks/projects/project-row';
 import { GitHubActivity } from '@/components/blocks/projects/github-activity';
 import { OssHighlight } from '@/components/blocks/projects/oss-highlight';
 import { ProjectBrief } from '@/components/blocks/projects/project-brief';
 import { ShowcaseCard } from '@/components/blocks/projects/showcase-card';
-import { BUILT, PROJECTS, RUN } from '@/data/projects';
+import { PAGES } from '@/data/pages';
+import { PROJECTS, projectsIn } from '@/data/projects';
+import { PageHeader } from '@/components/layout/page-header';
 
 // What I build and what I do. The home page adds a link to /projects;
 // the projects page leaves it off.
@@ -16,7 +18,7 @@ export function ProjectsSection({ showAllLink = false }: { showAllLink?: boolean
       <div className="flex flex-col gap-4">
         <h2 className="section-label">Things I&rsquo;ve built</h2>
         <div className="grid gap-6 sm:grid-cols-2">
-          {BUILT.map((project) => (
+          {projectsIn('built').map((project) => (
             <ProjectCard key={project.name} {...project} />
           ))}
         </div>
@@ -25,14 +27,14 @@ export function ProjectsSection({ showAllLink = false }: { showAllLink?: boolean
 
       <div className="flex flex-col gap-4">
         <h2 className="section-label">Things I do</h2>
-        <div className="flex flex-col gap-4">
-          {RUN.map((project) => (
+        <div className="flex flex-col gap-0.5">
+          {projectsIn('run').map((project) => (
             <ProjectRow key={project.name} {...project} />
           ))}
         </div>
       </div>
 
-      {showAllLink && <MoreLink href="/projects">See all projects</MoreLink>}
+      {showAllLink && <MoreLink href={PAGES.projects.path}>See all projects</MoreLink>}
     </section>
   );
 }
@@ -44,13 +46,9 @@ export function ProjectsSection({ showAllLink = false }: { showAllLink?: boolean
 export function ProjectsShowcase() {
   return (
     <div className="flex flex-col gap-14">
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-heading-sm font-medium">Projects</h1>
-          <p className="text-body text-foreground-muted">Built in public. Judged by what ships.</p>
-        </div>
+      <PageHeader {...PAGES.projects}>
         <OssHighlight />
-      </header>
+      </PageHeader>
 
       <div className="lg:-mx-12">
         <GitHubActivity />

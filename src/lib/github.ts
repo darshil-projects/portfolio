@@ -1,4 +1,4 @@
-import { GITHUB_HANDLE } from '@/lib/site';
+import { GITHUB_HANDLE } from '@/data/site';
 
 export interface ContributionDay {
   /** ISO date, YYYY-MM-DD */

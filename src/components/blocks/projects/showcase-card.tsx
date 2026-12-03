@@ -1,15 +1,15 @@
 import Image from 'next/image';
-import { ProjectIcon } from '@/components/blocks/project-icon';
+import { ProjectIcon } from '@/components/blocks/projects/project-icon';
 import { BrowserWindow } from '@/components/blocks/projects/browser-window';
 import { RepoCard } from '@/components/blocks/projects/repo-card';
 import { StageBadge } from '@/components/blocks/projects/stage-badge';
-import type { ProjectDetail } from '@/data/projects';
+import { previewUrl, type Project } from '@/data/projects';
 
 // A project on /projects: the home card's double frame, with a wallpaper
 // filling the top and a small macOS Chrome window resting on it. Live
 // sites show a screenshot; projects without one show their repo's social
 // card. Below, one row: mark, name, stage. The whole card links out.
-export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview }: ProjectDetail) {
+export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview }: Project) {
   return (
     <a
       href={href}
@@ -20,7 +20,7 @@ export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview
       <div className="project-card flex flex-col overflow-hidden rounded-xl bg-background">
         <div className="relative isolate grid aspect-[4/3] place-items-center overflow-hidden px-4 sm:px-5">
           <Image
-            src={`/images/wallpaper-${wallpaper}.jpg`}
+            src={`/images/wallpapers/${wallpaper}.jpg`}
             alt=""
             width={1600}
             height={1600}
@@ -29,7 +29,7 @@ export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview
             className="showcase-wallpaper absolute inset-0 -z-10 size-full object-cover"
           />
           <div className="w-full">
-            <BrowserWindow title={name} mark={mark} url={preview.url}>
+            <BrowserWindow title={name} mark={mark} url={previewUrl({ href, preview })}>
               {preview.kind === 'site' ? (
                 <Image
                   src={preview.src}

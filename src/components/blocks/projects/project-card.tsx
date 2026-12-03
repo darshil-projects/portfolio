@@ -1,11 +1,11 @@
-import { ProjectIcon } from '@/components/blocks/project-icon';
-import type { ProjectItem } from '@/data/projects';
+import { SketchTile } from '@/components/blocks/sketch-tile';
+import type { Project } from '@/data/projects';
 
 // A project as a card: a transparent outer frame with its own border, and
-// the card inside it. Mark centered in the upper area, name and one line
-// below. Outer radius = inner 12px + 8px padding + 1px border. The whole
-// card is the link.
-export function ProjectCard({ name, mark, description, href }: ProjectItem) {
+// the card inside it. The project's sketch centered in the upper area, name
+// and one line below; hovering the card lifts and tilts the sketch. Outer
+// radius = inner 12px + 8px padding + 1px border. The whole card is the link.
+export function ProjectCard({ id, name, tagline, href }: Project) {
   return (
     <a
       href={href}
@@ -15,11 +15,11 @@ export function ProjectCard({ name, mark, description, href }: ProjectItem) {
     >
       <div className="project-card flex min-h-60 flex-col rounded-xl bg-background">
         <div className="flex flex-1 items-center justify-center">
-          <ProjectIcon mark={mark} />
+          <SketchTile motif={id} />
         </div>
         <div className="flex flex-col gap-0.5 px-5 pb-5">
           <h3 className="text-body-sm font-semibold text-foreground-muted">{name}</h3>
-          <p className="text-body-sm text-foreground-muted">{description}</p>
+          <p className="text-body-sm text-foreground-muted">{tagline}</p>
         </div>
       </div>
     </a>

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { ProjectsShowcase } from '@/components/Projects';
-import { JsonLd } from '@/components/blocks/json-ld';
-import { PAGES } from '@/lib/pages';
-import { pageMetadata } from '@/lib/seo';
-import { pageGraph, projectsFields } from '@/lib/structured-data';
+import { JsonLd } from '@/lib/seo/json-ld';
+import { PAGES } from '@/data/pages';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { pageGraph, projectsFields } from '@/lib/seo/structured-data';
 
 export const metadata: Metadata = pageMetadata(PAGES.projects);
 

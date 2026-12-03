@@ -1,7 +1,7 @@
-import { inlineLinkClass } from '@/components/blocks/link-preview';
+import { inlineLinkClass } from '@/components/blocks/inline-link';
 import { ContributionGraph } from '@/components/blocks/projects/contribution-graph';
 import { getContributions } from '@/lib/github';
-import { GITHUB_HANDLE, SOCIAL } from '@/lib/site';
+import { GITHUB_HANDLE, SOCIAL } from '@/data/site';
 
 const linkClass =
   'rounded-sm text-caption text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground-strong';
