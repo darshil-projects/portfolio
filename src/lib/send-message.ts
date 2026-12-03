@@ -1,7 +1,8 @@
 'use server';
 
 import nodemailer from 'nodemailer';
-import { SITE } from '@/lib/site';
+import { SITE } from '@/data/site';
+import { escapeHtml } from '@/lib/format';
 
 // Server action behind the /contact form. Validates, then mails the message
 // to CONTACT_TO through Gmail SMTP with Reply-To set to the sender, so a
@@ -35,16 +36,6 @@ function validate({ name, email, message }: MessageValues) {
   return errors;
 }
 
-// Everything the sender typed goes into HTML, so escape it first.
-function escapeHtml(value: string) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 export async function sendMessage(_prev: MessageState, formData: FormData): Promise<MessageState> {
   const values: MessageValues = {
     name: read(formData, 'name'),
@@ -65,6 +56,7 @@ export async function sendMessage(_prev: MessageState, formData: FormData): Prom
     return { status: 'failed', values, errors: {}, id };
   }
 
+  // Everything the sender typed goes into HTML, so escape it first.
   const name = escapeHtml(values.name);
   const email = escapeHtml(values.email);
   const message = escapeHtml(values.message);

@@ -8,7 +8,9 @@ import {
 import { BookCall } from '@/components/blocks/contact/book-call';
 import { ContactRow, HelpItem, contactRowClass } from '@/components/blocks/contact/contact-row';
 import { MessageCard } from '@/components/blocks/contact/message-card';
-import { PROJECT_LINKS } from '@/lib/site';
+import { PageHeader } from '@/components/layout/page-header';
+import { PAGES } from '@/data/pages';
+import { PROJECT_LINKS } from '@/data/site';
 
 const HELP = [
   {
@@ -38,12 +40,7 @@ const HELP = [
 export function ContactSection() {
   return (
     <div className="flex flex-col gap-14">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-heading-sm font-medium">Contact</h1>
-        <p className="text-body text-foreground-muted">
-          Have something worth building? I read every message.
-        </p>
-      </header>
+      <PageHeader {...PAGES.contact} />
 
       <section aria-labelledby="reach-heading" className="flex flex-col gap-4">
         <h2 id="reach-heading" className="section-label">

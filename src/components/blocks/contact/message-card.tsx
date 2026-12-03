@@ -11,7 +11,7 @@ export function MessageCard() {
       <div className="contact-card grid overflow-hidden rounded-xl bg-background sm:grid-cols-2">
         <div className="relative h-40 sm:h-auto">
           <Image
-            src="/images/contact.jpg"
+            src="/images/illustrations/valley.jpg"
             alt=""
             width={840}
             height={820}

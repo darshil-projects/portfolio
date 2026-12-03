@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { ContactSection } from '@/components/Contact';
-import { JsonLd } from '@/components/blocks/json-ld';
-import { PAGES } from '@/lib/pages';
-import { pageMetadata } from '@/lib/seo';
-import { contactFields, pageGraph } from '@/lib/structured-data';
+import { JsonLd } from '@/lib/seo/json-ld';
+import { PAGES } from '@/data/pages';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { contactFields, pageGraph } from '@/lib/seo/structured-data';
 
 export const metadata: Metadata = pageMetadata(PAGES.contact);
 

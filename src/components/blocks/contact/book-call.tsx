@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { getCalApi } from '@calcom/embed-react';
-import { BOOKING } from '@/lib/site';
+import { BOOKING } from '@/data/site';
 
 type CalApi = Awaited<ReturnType<typeof getCalApi>>;
 

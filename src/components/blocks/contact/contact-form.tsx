@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { IconCircleCheck, IconLoader2, IconSend2 } from '@tabler/icons-react';
 import { sendMessage, type MessageField, type MessageState } from '@/lib/send-message';
-import { SITE } from '@/lib/site';
+import { SITE } from '@/data/site';
 
 const INITIAL: MessageState = {
   status: 'idle',
