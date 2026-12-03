@@ -9,7 +9,7 @@ export function NowPlaying() {
     <p className="now-playing flex w-fit items-center gap-2.5 rounded-full py-1 pr-4 pl-1 text-body-sm">
       <span aria-hidden className="relative grid size-8 shrink-0 place-items-center">
         <Image
-          src="/images/wallpaper-dusk.jpg"
+          src="/images/wallpapers/dusk.jpg"
           alt=""
           width={32}
           height={32}

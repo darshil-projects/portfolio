@@ -3,29 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconArrowUpRight } from '@tabler/icons-react';
-import { PROJECT_LINKS } from '@/lib/site';
+import { NAV, PAGES, isCurrentPath } from '@/data/pages';
+import { projectsIn } from '@/data/projects';
 
 type Item = { label: string; href: string };
 
-const PAGES: Item[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Writing', href: '/writing' },
-  { label: 'Contact', href: '/contact' },
-];
-
-const PRODUCTS: Item[] = [
-  { label: 'Oravity', href: PROJECT_LINKS.oravity },
-  { label: 'Oravity Store', href: PROJECT_LINKS.oravityStore },
-  { label: 'Interwave', href: PROJECT_LINKS.interwave },
-  { label: 'Root', href: PROJECT_LINKS.root },
-];
+// The studio and its store first, then what I build.
+const PRODUCTS: Item[] = [...projectsIn('run'), ...projectsIn('built')].map(({ name, href }) => ({
+  label: name,
+  href,
+}));
 
 const linkClass =
   'group -mx-1 flex w-fit items-center gap-1 rounded-md px-1 py-0.5 text-body-sm transition-colors duration-150 ease-out hover:text-foreground-strong';
-
-const isCurrent = (pathname: string, href: string) =>
-  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
 function Column({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -59,24 +49,26 @@ function ExternalLink({ label, href }: Item) {
   );
 }
 
-// Two short columns: the site's pages, then the products. The page you are on is marked with a dot and stronger text; links
-// that leave the site get an arrow that slides in on hover or focus.
+// Two short columns: the site's pages, then the products. The page you are
+// on is marked with a dot and stronger text; links that leave the site get
+// an arrow that slides in on hover or focus.
 export function FooterLinks() {
   const pathname = usePathname();
 
   return (
     <div className="flex gap-16">
       <Column id="footer-pages" title="Pages">
-        {PAGES.map((page) => {
-          const current = isCurrent(pathname, page.href);
+        {NAV.map((key) => {
+          const { path, title } = PAGES[key];
+          const current = isCurrentPath(pathname, path);
           return (
-            <li key={page.href}>
+            <li key={path}>
               <Link
-                href={page.href}
+                href={path}
                 aria-current={current ? 'page' : undefined}
                 className={`${linkClass} ${current ? 'text-foreground-strong' : 'text-foreground-muted'}`}
               >
-                {page.label}
+                {title}
                 {current && (
                   <span aria-hidden className="ms-1 size-1 rounded-full bg-foreground-subtle" />
                 )}

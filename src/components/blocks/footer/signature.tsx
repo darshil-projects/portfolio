@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SITE } from '@/lib/site';
+import { SITE } from '@/data/site';
 
 // The footer's mark: the name as a large signature (the old footer's
 // Dancing Script, at a medium weight) over the role. Links home. It writes

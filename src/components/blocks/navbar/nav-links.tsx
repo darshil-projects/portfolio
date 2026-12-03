@@ -2,18 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-const LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/contact', label: 'Contact' },
-] as const;
-
-// Home only matches itself; every other link also matches the pages under
-// it, so Writing stays current on a post.
-const isCurrent = (pathname: string, href: string) =>
-  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+import { NAV, PAGES, isCurrentPath } from '@/data/pages';
 
 // Plain text links, nothing around them. The current page is the strong
 // color; the rest are muted and step up to it on hover. Each link's padding
@@ -25,17 +14,20 @@ export function NavLinks() {
   return (
     <nav aria-label="Main">
       <ul className="-mx-2 flex flex-wrap">
-        {LINKS.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={isCurrent(pathname, href) ? 'page' : undefined}
-              className="nav-link block px-2 py-1 text-body-sm"
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
+        {NAV.map((key) => {
+          const { path, title } = PAGES[key];
+          return (
+            <li key={path}>
+              <Link
+                href={path}
+                aria-current={isCurrentPath(pathname, path) ? 'page' : undefined}
+                className="nav-link block px-2 py-1 text-body-sm"
+              >
+                {title}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

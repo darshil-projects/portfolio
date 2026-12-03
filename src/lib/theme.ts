@@ -1,4 +1,4 @@
-// Themes in swatch order, left to right.
+// Themes in swatch order, left to right (navbar theme menu).
 // The CSS for each lives in globals.css: light is :root, dark is .dark, and
 // the tints are [data-theme='…'].
 export const THEMES = ['dark', 'light', 'sky', 'rose', 'mint'] as const;
@@ -16,7 +16,7 @@ export function currentTheme(): Theme {
   return (THEMES as readonly string[]).includes(value ?? '') ? (value as Theme) : DEFAULT_THEME;
 }
 
-// Every change to <html data-theme> reaches subscribers, so the swatches
+// Every change to <html data-theme> reaches subscribers, so the theme menu
 // stay right whichever code set the theme. For useSyncExternalStore.
 export function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -26,8 +26,8 @@ export function subscribeTheme(onChange: () => void) {
 
 // Applies a theme and saves it. Color transitions are switched off for the
 // frame the colors change, so every transition on the page doesn't fire at
-// once and smear the switch. The theme dots are exempt: the old one shrinks and
-// the new one grows while the page swaps instantly.
+// once and smear the switch. The theme menu's swatches are exempt: the ring
+// fades from the old one to the new one while the page swaps instantly.
 export function setTheme(next: Theme) {
   const root = document.documentElement;
 

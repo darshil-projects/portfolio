@@ -1,4 +1,3 @@
-import { IconClock, IconEye, IconUsers } from '@tabler/icons-react';
 import { NumberTicker } from '@/components/blocks/footer/number-ticker';
 import { PageViewsChart } from '@/components/blocks/footer/page-views-chart';
 import { StatCell } from '@/components/blocks/footer/stat-cell';
@@ -30,7 +29,6 @@ export async function SiteStats() {
 
       <div className="stats-panel grid divide-y divide-border-subtle overflow-hidden rounded-[20px] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <StatCell
-          icon={IconEye}
           label="Page views"
           note="Since launch"
           value={<NumberTicker value={stats.pageViews.total} format="compact" />}
@@ -38,7 +36,6 @@ export async function SiteStats() {
           <PageViewsChart data={stats.pageViews.months} />
         </StatCell>
         <StatCell
-          icon={IconUsers}
           label="Visitors"
           note="Unique people"
           value={<NumberTicker value={stats.visitors.total} format="compact" />}
@@ -60,7 +57,6 @@ export async function SiteStats() {
           <VisitorsChart data={stats.visitors.weeks} />
         </StatCell>
         <StatCell
-          icon={IconClock}
           label="Avg. visit"
           note="Per session"
           value={<NumberTicker value={stats.avgVisitSeconds} format="duration" />}

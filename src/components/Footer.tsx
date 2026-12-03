@@ -4,7 +4,7 @@ import { Signature } from '@/components/blocks/footer/signature';
 import { SiteStats } from '@/components/blocks/footer/site-stats';
 import { SectionDivider } from '@/components/layout/section-divider';
 import { IconArrowUp } from '@tabler/icons-react';
-import { SITE } from '@/lib/site';
+import { SITE } from '@/data/site';
 
 // Site footer, on every page, in three bands: the stats panel; the main
 // band, the signature and role on the left with the two link columns on
