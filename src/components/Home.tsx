@@ -1,9 +1,12 @@
 import Link from 'next/link';
-import { LinkPreview, inlineLinkClass } from '@/components/blocks/link-preview';
-import { PROJECT_LINKS, SITE, SOCIAL } from '@/lib/site';
+import { inlineLinkClass } from '@/components/blocks/inline-link';
+import { LinkPreview } from '@/components/blocks/link-preview';
+import { PAGES } from '@/data/pages';
+import { PROJECT_LINKS, SITE, SOCIAL } from '@/data/site';
 
-// About me. Body text is neutral-600 (foreground-muted); links step up to
-// foreground so the names stand out from the sentence around them.
+// About me. Body text is foreground-muted; links step up to foreground and
+// carry a dotted underline, so the names stand out from the sentence around
+// them without breaking its rhythm. Hovering one shows its preview.
 export function HomeSection() {
   return (
     <section aria-labelledby="about-heading">
@@ -53,7 +56,7 @@ export function HomeSection() {
             email me
           </a>
           . If you&rsquo;d rather talk, book a call on my{' '}
-          <Link href="/contact" className={inlineLinkClass}>
+          <Link href={PAGES.contact.path} className={inlineLinkClass}>
             contact page
           </Link>
           .
