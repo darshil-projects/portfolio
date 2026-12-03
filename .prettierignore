@@ -1,97 +1,24 @@
-# ---------------------------
-# Version control & dependencies
-# ---------------------------
-.git/
-node_modules/
-
-# ---------------------------
-# Next.js build / output
-# ---------------------------
+# Build output and dependencies
 .next/
+node_modules/
 out/
-build/
-dist/
 
-# ---------------------------
-# Package manager & metadata
-# ---------------------------
-package-lock.json
-yarn.lock
+# Generated or locked
 pnpm-lock.yaml
-bun.lockb
-
-# ---------------------------
-# TypeScript
-# ---------------------------
 next-env.d.ts
-*.d.ts
 
-# ---------------------------
-# Tests, coverage, and reports
-# ---------------------------
-coverage/
-reports/
-*.spec.ts
-*.test.ts
-*.spec.tsx
-*.test.tsx
+# Binary assets
+public/
+src/fonts/
 
-# ---------------------------
-# Public / static assets
-# ---------------------------
-public/**/*.svg
-public/**/*.png
-public/**/*.jpg
-public/**/*.jpeg
-public/**/*.gif
-public/**/*.webp
-public/**/*.ico
-public/**/*.mp4
-public/**/*.webm
-public/**/*.pdf
-
-# ---------------------------
-# Environment / secrets
-# ---------------------------
+# Secrets
 .env
 .env.*
 !.env.example
 
-# ---------------------------
-# Cache / temporary files
-# ---------------------------
-.cache/
-.eslintcache/
-.stylelintcache/
-
-# ---------------------------
-# Logs
-# ---------------------------
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# ---------------------------
-# IDE / editor files
-# ---------------------------
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-
-# ---------------------------
 # Agent files: vendored skills, local launch config, and AGENTS.md
 # (next dev owns the block at its top and rewrites it)
-# ---------------------------
 .agents/
 .claude/
 AGENTS.md
 skills-lock.json
-
-# ---------------------------
-# Misc generated / vendor code
-# ---------------------------
-*.min.js
-*.bundle.js

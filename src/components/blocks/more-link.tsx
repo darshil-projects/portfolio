@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { IconChevronRight } from '@tabler/icons-react';
 
 // The quiet "See all …" link that closes a list and points to its page.
 export function MoreLink({
@@ -19,7 +19,7 @@ export function MoreLink({
       className="-mx-1 flex w-fit items-center gap-1 rounded-md px-1 text-body-sm font-medium text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground-strong"
     >
       {children}
-      <ChevronRight size={16} strokeWidth={2} absoluteStrokeWidth />
+      <IconChevronRight aria-hidden size={16} stroke={2} />
     </Link>
   );
 }

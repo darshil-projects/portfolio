@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { Dancing_Script } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
-import { Container } from '@/app/providers/container';
-import { PageTransition } from '@/app/providers/page-transition';
+import { Container } from '@/components/layout/container';
+import { PageTransition } from '@/components/layout/page-transition';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
-import { JsonLd } from '@/components/blocks/json-ld';
-import { rootMetadata } from '@/lib/seo';
-import { SITE } from '@/lib/site';
-import { siteGraph } from '@/lib/structured-data';
+import { JsonLd } from '@/lib/seo/json-ld';
+import { rootMetadata } from '@/lib/seo/metadata';
+import { SITE } from '@/data/site';
+import { siteGraph } from '@/lib/seo/structured-data';
 import { DEFAULT_THEME, THEME_SCRIPT } from '@/lib/theme';
 
 // InterVariable (rsms.me), upright, every weight 100–900, preloaded.

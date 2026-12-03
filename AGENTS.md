@@ -21,36 +21,63 @@ A personal site covering me, projects, research, writing, social links, contact 
 
 ## Folder structure (strict)
 
-Same layout as the old portfolio and Oravity. Put every new file where this section says; ask before inventing a new top-level folder.
+One rule decides where a file goes: **`data/` holds facts, `lib/` holds logic, `components/` holds UI, `app/` holds routes.** Put every new file where this section says; ask before inventing a new top-level folder.
 
 ```
-content/blog/                     MDX posts
-public/images/                    every image, served as /images/<name>
+content/writing/                  MDX posts, one per slug (lowercase-words-with-dashes)
+public/
+  icons/                          project marks and logos, black on transparent (served as /icons/<name>)
+  images/<kind>/                  profile, wallpapers, screenshots, illustrations, placeholders
 src/
-  app/                            routes only: layout, page, metadata, globals.css
-    providers/                    Container, and later the theme provider
-    <route>/page.tsx              thin: assembles main components, sets metadata
+  app/                            routes and Next file conventions only, plus globals.css
+    <route>/page.tsx              thin: metadata, JSON-LD, one main component
+    <route>/opengraph-image.tsx   3 lines: re-export size/contentType, alt, pageOgImage(PAGES.x)
   components/
-    Home.tsx                      main page components, PascalCase, directly here
-    blocks/<page>/                pieces one page uses (blocks/home/profile.tsx)
-    blocks/                       pieces several pages share, at the root
-    layout/                       shells used across pages (section-divider.tsx)
+    Home.tsx  Projects.tsx  …     main page components, PascalCase, directly here
+    layout/                       shells and dividers every page uses (container, page-transition, page-header)
+    blocks/<feature>/             pieces of one feature: navbar, projects, writing, contact, footer, not-found
+    blocks/writing/               list pieces (post-row, post-filter, …) at its root, then:
+      article/                    a post page's frame: header, contents, body compiler, h2
+      mdx/                        tags every post can use: code blocks, Note, diagram primitives
+      posts/<slug>/               one folder per post: a file per component + index.ts, registered in posts/index.ts
+    blocks/                       only pieces used by two or more features (link-preview, more-link)
     ui/                           shadcn registry output only, no app logic
-  lib/                            site.ts (facts and links) and plain TS helpers
-  data/  types/  hooks/           created when the first file needs them
-  fonts/                          InterVariable upright and italic (next/font needs them in src)
+  data/
+    site.ts                       facts about me: name, links, socials, booking, avatar path
+    pages.ts                      PAGES registry (path, title, tagline, description), NAV, postPath
+    projects.ts                   PROJECTS, one list (group built | run)
+  lib/
+    posts.ts                      reads and validates content/writing; Post types live here
+    format.ts                     formatDate, slugify, splitStep, escapeHtml
+    rehype-headings.ts            h2 ids and the post's contents list, in one pass
+    theme.ts  analytics.ts  github.ts  send-message.ts
+    seo/                          metadata, structured-data, json-ld, og-image (entry), feed, llms
+      og/                         share card: tokens, assets, parts, card layout, per-page copy
+    utils.ts                      shadcn's cn, for components/ui only
+  fonts/                          InterVariable (next/font needs them in src) + Inter-Medium.ttf for OG cards
+  env.d.ts                        React canary types and every env var the site reads
+  instrumentation-client.ts       PostHog init (Next convention, must sit in src/)
 ```
 
-- **Main page components** (`Home.tsx`, later `Projects.tsx`, `Writing.tsx`, `Contact.tsx`, `Navbar.tsx`, `Footer.tsx`) only arrange blocks. Logic and detail live in their blocks.
-- **Naming.** Main page components are PascalCase. Every other file is kebab-case. Use named exports everywhere except Next's own files (`page`, `layout`, `not-found`).
-- **Moving a block.** When a second page needs a block from `blocks/<page>/`, move it to the `blocks/` root.
+- **Main page components** (`Home.tsx`, `Projects.tsx`, `Writing.tsx`, `Contact.tsx`, `NotFound.tsx`, `Navbar.tsx`, `Footer.tsx`) only arrange blocks. Logic and detail live in their blocks.
+- **One source per fact.** Page paths, titles and taglines come from `PAGES`; project names, links and taglines from `PROJECTS`; handles and URLs from `site.ts`. Never retype a path, a page line or a URL in a component.
+- **Types live with their data or logic** (`Project` in `data/projects.ts`, `Post` in `lib/posts.ts`). No `types/` folder; ambient declarations go in `src/env.d.ts`.
+- **Naming.** Main page components are PascalCase. Every other file is kebab-case. Use named exports everywhere except Next's own files (`page`, `layout`, `not-found`, `opengraph-image`, `icon`).
+- **Moving a block.** When a second feature needs a block from `blocks/<feature>/`, move it to the `blocks/` root.
 - **No `cn` helper.** Compose classes with plain strings or template literals. A shadcn component that imports `@/lib/utils` brings it back; that is the only allowed use.
-- **Images.** Put every image in `public/images/` and reference it as `/images/<name>` with `next/image` and an explicit width and height. Darshil will organize that folder later.
+- **Icons are Tabler** (`@tabler/icons-react`); `components.json` says so too.
+- **Images.** Marks and logos go in `public/icons/`; every other image goes in a kind folder under `public/images/` (`profile`, `wallpapers`, `screenshots`, `illustrations`, `placeholders`; add a kind only when none fits). Reference them by path (`/images/screenshots/oravity.png`) with `next/image` and an explicit width and height.
+- **A post's own components** (diagrams, demos) go in their own folder, `blocks/writing/posts/<slug>/` (one file per component, exported from its `index.ts`), plus one line in `posts/index.ts`. Only tags every post can use go in `mdx/`.
 - **One stylesheet.** `src/app/globals.css` holds tokens, Tailwind registration, base styles and component styles.
+- **A new page:** add it to `PAGES` (and `NAV` if it belongs in the menus), `export const metadata = pageMetadata(PAGES.x)`, render `<JsonLd data={pageGraph(...)} />`, use `PageHeader`, add the 3-line `opengraph-image.tsx`.
+
+## Git
+
+Follow `.agents/skills/git-workflow/SKILL.md`: one branch per concern (`refactor/`, `fix/`, `feature/`, `chore/`, `docs/`), Conventional Commits, `pnpm check` green, then report and wait for Darshil's yes before squash-merging into `main` and pushing.
 
 ## Checks before a unit is done
 
-Run all four and fix what fails: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm exec prettier --check .`, `pnpm build`. ESLint stays on v9 until `eslint-plugin-react` supports v10. Then look at the change in the browser, light and dark.
+Run `pnpm check` (typecheck, lint, format check, build) and fix what fails. `pnpm format` fixes formatting. ESLint stays on v9 until `eslint-plugin-react` supports v10. Then look at the change in the browser, light and dark.
 
 ## Skills
 

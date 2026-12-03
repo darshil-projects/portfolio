@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# pateldarshil.me
 
-## Getting Started
+Darshil Patel's personal site: about, projects, writing and contact. Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and MDX.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Copy `.env.example` to `.env.local` to turn on the contact form (Gmail SMTP) and the footer stats (PostHog). The site runs without them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script                      | What it does                                                                |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                  | Dev server                                                                  |
+| `pnpm check`                | Typecheck, lint, format check and production build. Run before every merge. |
+| `pnpm format`               | Formats every file with Prettier                                            |
+| `pnpm build` / `pnpm start` | Production build and server                                                 |
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+| Folder             | Holds                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `content/writing/` | Posts, one MDX file per slug                                                                  |
+| `public/icons/`    | Project marks and logos                                                                       |
+| `public/images/`   | Every other image, one folder per kind (profile, wallpapers, screenshots, …)                  |
+| `src/app/`         | Routes, Next file conventions and `globals.css` (all tokens and styles)                       |
+| `src/components/`  | Page components (PascalCase), `layout/` shells, `blocks/<feature>/` pieces, `ui/` from shadcn |
+| `src/data/`        | Facts: site and social links, the page registry, projects                                     |
+| `src/lib/`         | Logic: posts, formatting, theme, GitHub and PostHog reads, the contact action, `seo/`         |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`AGENTS.md` has the full rules for structure, tokens, copy and git.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Writing a post
 
-## Deploy on Vercel
+Add `content/writing/<slug>.mdx`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```mdx
+---
+title: 'Post title'
+publishedAt: '2026-02-11'
+summary: 'One or two sentences for the list, search results and share cards.'
+tags: ['git']
+draft: true
+---
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Drafts show in `pnpm dev` and stay out of production. Components only this post uses (diagrams, demos) go in their own folder, `src/components/blocks/writing/posts/<slug>/`, registered in `posts/index.ts`. A `## 1. Step name` heading becomes a numbered step, and three or more `##` headings add an "In this post" list.

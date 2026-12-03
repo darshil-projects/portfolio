@@ -1,6 +1,6 @@
-import { PROJECT_LINKS } from '@/lib/site';
+import { GITHUB_HANDLE, PROJECT_LINKS } from '@/data/site';
 
-/** A mark in public/images, black on transparent. `scale` evens out
+/** A mark in public/icons, black on transparent. `scale` evens out
  *  marks drawn edge to edge against ones with padding in the file. */
 export interface ProjectMark {
   src: string;
@@ -8,56 +8,17 @@ export interface ProjectMark {
 }
 
 const MARKS = {
-  interwave: { src: '/images/interwave.png' },
-  root: { src: '/images/root.png' },
-  oravity: { src: '/images/oravity.png', scale: 0.82 },
+  interwave: { src: '/icons/interwave.png' },
+  root: { src: '/icons/root.png' },
+  oravity: { src: '/icons/oravity.png', scale: 0.82 },
 } satisfies Record<string, ProjectMark>;
 
-export interface ProjectItem {
-  name: string;
-  /** Mark shown in the icon tile. Oravity Store shares Oravity's. */
-  mark: ProjectMark;
-  description: string;
-  href: string;
-}
-
-// Products I build. Short lines, carried over from the old portfolio.
-export const BUILT: ProjectItem[] = [
-  {
-    name: 'Interwave',
-    mark: MARKS.interwave,
-    description: 'The open-source Intercom. For developers.',
-    href: PROJECT_LINKS.interwave,
-  },
-  {
-    name: 'Root',
-    mark: MARKS.root,
-    description: 'OS-level AI agent. Local. Offline. Yours.',
-    href: PROJECT_LINKS.root,
-  },
-];
-
-// The studio and its store.
-export const RUN: ProjectItem[] = [
-  {
-    name: 'Oravity',
-    mark: MARKS.oravity,
-    description: 'Design and dev studio for founders and startups.',
-    href: PROJECT_LINKS.oravity,
-  },
-  {
-    name: 'Oravity Store',
-    mark: MARKS.oravity,
-    description: 'The product library for founders. Just deploy.',
-    href: PROJECT_LINKS.oravityStore,
-  },
-];
-
-// ─── /projects ──────────────────────────────────────────────────────────────
+/** Home splits projects into the ones I build and the ones I run. */
+export type ProjectGroup = 'built' | 'run';
 
 export type ProjectStage = 'Building' | 'Live';
 
-/** The two wallpapers in public/images. Each card picks one and a crop. */
+/** The two wallpapers in public/images/wallpapers. Each card picks one and a crop. */
 export type Wallpaper = 'dusk' | 'dawn';
 
 export interface ProjectBrief {
@@ -65,44 +26,58 @@ export interface ProjectBrief {
   text: string;
 }
 
+/** What the browser window on a /projects card shows: a screenshot of the
+ *  live site, or a repo social card for projects without a site yet. */
 export type ProjectPreview =
-  | { kind: 'site'; url: string; src: string }
-  | { kind: 'repo'; url: string; repo: string; description: string };
+  | { kind: 'site'; src: string }
+  | {
+      kind: 'repo';
+      /** "owner/name" on GitHub */
+      repo: string;
+      /** Shown when the GitHub API doesn't answer */
+      description: string;
+    };
 
-export interface ProjectDetail {
-  /** Stable key and in-page anchor */
-  id: string;
+export type ProjectId = 'interwave' | 'root' | 'oravity' | 'oravity-store';
+
+export interface Project {
+  /** Stable key, in-page anchor on /projects, and which sketch marks it */
+  id: ProjectId;
   name: string;
+  /** Logo on the /projects showcase and share-card chips. Oravity Store shares Oravity's. */
   mark: ProjectMark;
   href: string;
+  group: ProjectGroup;
+  /** The short line on home and in the 404 list. */
+  tagline: string;
   stage: ProjectStage;
   wallpaper: Wallpaper;
   /** CSS object-position, so cards sharing a wallpaper show different parts of it */
   crop: string;
-  /** What the browser window on the wallpaper shows: a screenshot of the
-   *  live site, or a repo social card for projects without a site yet. */
   preview: ProjectPreview;
   brief: ProjectBrief[];
 }
 
-// The four projects on /projects. Wallpapers alternate in a checkerboard
-// across the 2×2 grid. Interwave and Root briefs come from the old site;
-// Oravity and Oravity Store carry no problem line until Darshil writes one.
-export const PROJECTS: ProjectDetail[] = [
+// Every project, in home and /projects order. Taglines and the Interwave
+// and Root briefs come from the old site; Oravity and Oravity Store carry no
+// problem line until Darshil writes one. Wallpapers alternate in a
+// checkerboard across the 2×2 grid on /projects.
+export const PROJECTS: Project[] = [
   {
     id: 'interwave',
     name: 'Interwave',
     mark: MARKS.interwave,
     href: PROJECT_LINKS.interwave,
+    group: 'built',
+    tagline: 'The open-source Intercom. For developers.',
     stage: 'Building',
     wallpaper: 'dawn',
+    crop: '50% 40%',
     preview: {
       kind: 'repo',
-      url: 'github.com/darshilptl/interwave',
-      repo: 'darshilptl/interwave',
+      repo: `${GITHUB_HANDLE}/interwave`,
       description: 'The open-source Intercom. Built for developers. Free to self-host.',
     },
-    crop: '50% 40%',
     brief: [
       {
         label: 'Problem',
@@ -123,16 +98,17 @@ export const PROJECTS: ProjectDetail[] = [
     name: 'Root',
     mark: MARKS.root,
     href: PROJECT_LINKS.root,
+    group: 'built',
+    tagline: 'OS-level AI agent. Local. Offline. Yours.',
     stage: 'Building',
     wallpaper: 'dusk',
+    crop: '45% 55%',
     preview: {
       kind: 'repo',
-      url: 'github.com/darshilptl/root',
-      repo: 'darshilptl/root',
+      repo: `${GITHUB_HANDLE}/root`,
       description:
         'Root is an OS-level autonomous AI agent. Local. Offline-first. Yours completely.',
     },
-    crop: '45% 55%',
     brief: [
       {
         label: 'Problem',
@@ -153,16 +129,18 @@ export const PROJECTS: ProjectDetail[] = [
     name: 'Oravity',
     mark: MARKS.oravity,
     href: PROJECT_LINKS.oravity,
+    group: 'run',
+    tagline: 'Design and dev studio for founders and startups.',
     stage: 'Live',
     wallpaper: 'dusk',
-    preview: { kind: 'site', url: 'oravity.com', src: '/images/oravity-site.png' },
     crop: '70% 25%',
+    preview: { kind: 'site', src: '/images/screenshots/oravity.png' },
     brief: [
       {
         label: 'Approach',
         text: 'A studio where I design and build products for founders, startups and developers. Most of what ships from it goes into Oravity Store.',
       },
-      { label: 'Status', text: 'Live at oravity.com.' },
+      { label: 'Status', text: `Live at ${displayUrl(PROJECT_LINKS.oravity)}.` },
     ],
   },
   {
@@ -170,16 +148,31 @@ export const PROJECTS: ProjectDetail[] = [
     name: 'Oravity Store',
     mark: MARKS.oravity,
     href: PROJECT_LINKS.oravityStore,
+    group: 'run',
+    tagline: 'The product library for founders. Just deploy.',
     stage: 'Live',
     wallpaper: 'dawn',
-    preview: { kind: 'site', url: 'store.oravity.com', src: '/images/oravity-store-site.png' },
     crop: '30% 75%',
+    preview: { kind: 'site', src: '/images/screenshots/oravity-store.png' },
     brief: [
       {
         label: 'Approach',
         text: 'A library of ready-to-deploy products. Buy one, host it and move on.',
       },
-      { label: 'Status', text: 'Live at store.oravity.com.' },
+      { label: 'Status', text: `Live at ${displayUrl(PROJECT_LINKS.oravityStore)}.` },
     ],
   },
 ];
+
+export const projectsIn = (group: ProjectGroup) =>
+  PROJECTS.filter((project) => project.group === group);
+
+/** Where a project's preview points, as the address bar shows it. */
+export function previewUrl({ href, preview }: Pick<Project, 'href' | 'preview'>): string {
+  return preview.kind === 'repo' ? `github.com/${preview.repo}` : displayUrl(href);
+}
+
+// "https://store.oravity.io/" → "store.oravity.io"
+function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+}

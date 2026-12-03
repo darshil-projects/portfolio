@@ -7,7 +7,7 @@
    4. shadcn bridge: shadcn's names pointed at our tokens
    5. Tailwind registration: tokens → utilities
    6. Base styles
-   7. Component styles: link preview motion, theme swatches, navbar, project card, icon tile
+   7. Component styles: link preview motion, theme menu, navbar, project card, icon tile
 
    Rules
    - Components use our token names (bg-background-panel, text-foreground-muted).
@@ -171,9 +171,9 @@
   --traffic-zoom: oklch(0.74 0.17 145);
   --traffic-edge: oklch(0 0 0 / 12%); /* hairline that keeps the dots crisp on white */
 
-  /* Theme swatches (navbar), left to right: dark, light, sky, rose, mint.
-     Each dot wears the page it stands for, a touch richer so a pale tint
-     still reads as a color at 10px. Dark is a soft charcoal rather than
+  /* Theme swatches (navbar theme menu), left to right: dark, light, sky,
+     rose, mint. Each dot wears the page it stands for, a touch richer so a
+     pale tint still reads as a color at 20px. Dark is a soft charcoal rather than
      black, so it doesn't punch a hole in the light pages. */
   --swatch-dark: oklch(0.3 0 0);
   --swatch-light: oklch(0.985 0 0);
@@ -207,24 +207,29 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.105 0 0);
-  --background-panel: oklch(0.13 0 0);
-  --background-elevated: oklch(0.16 0 0);
-  --background-hover: oklch(0.19 0 0);
-  --background-popover: oklch(0.14 0 0);
+  /* Page is #0a0a0a, not black: on pure black light text blooms and the
+     surfaces above it have no room to step up. */
+  --background: oklch(0.145 0 0);
+  --background-panel: oklch(0.165 0 0);
+  --background-elevated: oklch(0.19 0 0);
+  --background-hover: oklch(0.225 0 0);
+  --background-popover: oklch(0.185 0 0);
   --background-overlay: oklch(0 0 0 / 60%);
 
-  --foreground-strong: oklch(0.94 0 0); /* 17.2:1 on page */
-  --foreground: oklch(0.85 0 0); /* 13:1 on page */
-  --foreground-muted: oklch(0.65 0 0); /* 6:1 on elevated */
-  --foreground-subtle: oklch(0.6 0 0); /* 4.9:1 on elevated */
-  --foreground-ghost: oklch(0.42 0 0); /* disabled and placeholder only */
+  /* Light text on dark reads thinner than the same pair inverted, so the
+     ramp sits higher than light's mirror image and keeps clear gaps:
+     prose (muted) is a soft white, meta (subtle) a true gray below it. */
+  --foreground-strong: oklch(0.97 0 0); /* #f5f5f5 — 18.2:1 on page */
+  --foreground: oklch(0.91 0 0); /* #e1e1e1 — 15.2:1 on page */
+  --foreground-muted: oklch(0.79 0 0); /* #bababa, body prose — 9.6:1 on elevated */
+  --foreground-subtle: oklch(0.64 0 0); /* #8c8c8c, meta — 5.5:1 on elevated */
+  --foreground-ghost: oklch(0.46 0 0); /* disabled and placeholder only — 2.6:1 */
 
-  --border-subtle: oklch(1 0 0 / 5%);
-  --border: oklch(1 0 0 / 8%);
-  --border-strong: oklch(1 0 0 / 13%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.6 0 0); /* 5.2:1 on page */
+  --border-subtle: oklch(1 0 0 / 6%);
+  --border: oklch(1 0 0 / 9%);
+  --border-strong: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.66 0 0); /* 6.2:1 on page */
   --image-outline: oklch(1 0 0 / 10%);
 
   /* Lighter brand with dark text: white on a bright violet fails, so the
@@ -563,25 +568,74 @@
     }
   }
 
-  /* Theme switcher: five bare dots, no frame. The current theme's dot is
-     full size (14px); the rest sit at 10px and grow a little on hover.
-     Which one is current is read off <html data-theme>, so it's right on
-     first paint. Each dot carries an inset hairline, the only edge it has,
-     so the white dot reads on white and charcoal on dark; forced colors
-     keep the transparent outline. */
+  /* Theme menu (navbar). The gear is plain: subtle, stepping up to strong
+     on hover or while its panel is open, and turning a sixth of a turn
+     (one tooth) so it reads as a dial. The panel grows from the gear:
+     150ms in, 100ms out, scale and fade only (fade only for reduced motion). */
+  .theme-trigger {
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms var(--ease-out);
+  }
+  .theme-trigger[data-popup-open] {
+    color: var(--foreground-strong);
+  }
+  .theme-gear {
+    transition: rotate 300ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .theme-trigger:hover {
+      color: var(--foreground-strong);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-trigger[data-popup-open] .theme-gear {
+      rotate: 60deg;
+    }
+  }
+  .theme-popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+  .theme-popup[data-starting-style],
+  .theme-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .theme-popup[data-ending-style] {
+    transition-duration: 100ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-gear {
+      transition: none;
+    }
+    .theme-popup[data-starting-style],
+    .theme-popup[data-ending-style] {
+      scale: 1;
+    }
+  }
+
+  /* Swatches in the panel: 20px dots, each wearing its theme, with an
+     inset hairline so white reads on white and charcoal on dark. The
+     current one gets a ring set off by the panel's own color; hover shows
+     a quieter ring. Current is read off <html data-theme>, so it is right
+     on first paint. Forced colors keep the transparent outline. */
   .theme-swatch {
     -webkit-tap-highlight-color: transparent;
   }
   .theme-dot {
     display: block;
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     border-radius: 9999px;
     outline: 1px solid transparent;
     outline-offset: -1px;
-    box-shadow: inset 0 0 0 1px var(--border);
-    scale: 0.714;
-    transition: scale 300ms var(--ease-out);
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      0 0 0 2px var(--background-popover),
+      0 0 0 3.5px transparent;
+    transition: box-shadow 150ms var(--ease-out);
   }
   .theme-dot[data-swatch='dark'] {
     background: var(--swatch-dark);
@@ -600,7 +654,10 @@
   }
   @media (hover: hover) {
     .theme-swatch:hover .theme-dot {
-      scale: 0.857;
+      box-shadow:
+        inset 0 0 0 1px var(--border),
+        0 0 0 2px var(--background-popover),
+        0 0 0 3.5px var(--border-strong);
     }
   }
   [data-theme='dark'] .theme-dot[data-swatch='dark'],
@@ -608,18 +665,17 @@
   [data-theme='sky'] .theme-dot[data-swatch='sky'],
   [data-theme='rose'] .theme-dot[data-swatch='rose'],
   [data-theme='mint'] .theme-dot[data-swatch='mint'] {
-    scale: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .theme-dot {
-      transition: none;
-    }
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      0 0 0 2px var(--background-popover),
+      0 0 0 3.5px var(--foreground-strong);
   }
 
-  /* Navbar links: plain text. Muted, stepping up to strong on hover; the
-     current page is strong. */
+  /* Navbar links: plain text. Subtle, stepping up to strong on hover; the
+     current page is strong. Subtle rather than muted, so the current page
+     stands clear of the rest in every theme. */
   .nav-link {
-    color: var(--foreground-muted);
+    color: var(--foreground-subtle);
     -webkit-tap-highlight-color: transparent;
     transition: color 150ms var(--ease-out);
   }
@@ -633,8 +689,8 @@
   }
 
   /* The header holds still through page transitions: it is its own view
-     transition layer, shown live (no old snapshot, no cross-fade), so the
-     nav pill's slide is the only motion in it. */
+     transition layer, shown live (no old snapshot, no cross-fade), so it
+     never moves. */
   .site-header {
     view-transition-name: site-header;
   }
@@ -951,34 +1007,38 @@
 /* Writing ------------------------------------------------------------------ */
 
 @layer components {
-  /* Post row (home, /writing). A quiet surface comes up under the row on
-     hover where a pointer can hover, and the page mark lifts and tilts a
-     little, like a sheet picked off a pile. Hover is frequent: 150ms for
-     the surface, 300ms for the mark so it settles rather than snaps. */
-  .post-row {
+  /* Sketch rows (posts, the 404 list, "Things I do") and the tiles that
+     mark them and the project cards. A quiet surface
+     comes up under a row on hover where a pointer can hover, and its tile
+     lifts and tilts a little, like a sheet picked off a pile. Hover is
+     frequent: 150ms for the surface, 300ms for the tile so it settles
+     rather than snaps. */
+  .sketch-row {
     transition:
       background-color 150ms var(--ease-out),
       scale 150ms var(--ease-out);
   }
-  .post-row:active {
+  .sketch-row:active {
     scale: 0.99;
   }
-  .post-thumb {
+  .sketch-tile {
     transition:
       translate 300ms var(--ease-out),
       rotate 300ms var(--ease-out),
       box-shadow 300ms var(--ease-out);
   }
   @media (hover: hover) {
-    .post-row:hover {
+    .sketch-row:hover {
       background-color: var(--background-elevated);
     }
-    .post-row:hover .post-thumb {
+    .sketch-row:hover .sketch-tile,
+    .project-frame:hover .sketch-tile {
       box-shadow: var(--shadow-tile), var(--shadow-md);
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .post-row:hover .post-thumb {
+    .sketch-row:hover .sketch-tile,
+    .project-frame:hover .sketch-tile {
       translate: 0 -2px;
       rotate: -3deg;
     }
