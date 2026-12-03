@@ -1,6 +1,6 @@
 import { Children, isValidElement } from 'react';
 import { IconBrandGit, IconFileCode, IconKey, IconTerminal2 } from '@tabler/icons-react';
-import { CopyButton } from '@/components/blocks/writing/copy-button';
+import { CopyButton } from '@/components/blocks/writing/mdx/copy-button';
 
 type DataProps = Record<string, unknown> & { children?: React.ReactNode };
 

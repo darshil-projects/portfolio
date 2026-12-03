@@ -1,4 +1,4 @@
-import { DiagramReveal } from '@/components/blocks/writing/diagram-reveal';
+import { DiagramReveal } from '@/components/blocks/writing/mdx/diagram-reveal';
 
 // Primitives for the inline diagrams in posts. Every color is a site token
 // (globals.css, .diagram), so diagrams follow the theme. Boxes are 56px

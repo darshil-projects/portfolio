@@ -1,9 +1,9 @@
-import { slugify, splitStep } from '@/lib/slugify';
+import type { PostSection } from '@/lib/rehype-headings';
 
-// "In this post": the post's h2s as links, read straight from the MDX
-// source. Steps keep their number; other sections get a dash.
-export function PostContents({ content }: { content: string }) {
-  const sections = [...content.matchAll(/^## (.+)$/gm)].map((match) => splitStep(match[1]!.trim()));
+// "In this post": the post's h2s as links, collected while the post
+// compiled. Steps keep their number; other sections get a dash. Short posts
+// (under three sections) skip it.
+export function PostContents({ sections }: { sections: PostSection[] }) {
   if (sections.length < 3) return null;
 
   return (
@@ -12,10 +12,10 @@ export function PostContents({ content }: { content: string }) {
         In this post
       </h2>
       <ol className="flex flex-col gap-1.5">
-        {sections.map(({ step, label }) => (
-          <li key={label}>
+        {sections.map(({ id, step, label }) => (
+          <li key={id}>
             <a
-              href={`#${slugify(label)}`}
+              href={`#${id}`}
               className="group -mx-1 flex w-fit items-baseline gap-2.5 rounded-md px-1 text-body-md text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground-secondary"
             >
               <span

@@ -1,8 +1,9 @@
 import { ViewTransition } from 'react';
 import Link from 'next/link';
 import { IconArrowLeft } from '@tabler/icons-react';
-import { formatDate } from '@/lib/format-date';
-import type { PostMeta } from '@/types/post';
+import { PAGES } from '@/data/pages';
+import { formatDate } from '@/lib/format';
+import type { PostMeta } from '@/lib/posts';
 
 // Top of a post: a way back to /writing, then the date and tags, the title
 // (the same view-transition name as its row, so the row's title grows into
@@ -11,7 +12,7 @@ export function PostHeader({ slug, title, summary, publishedAt, tags = [] }: Pos
   return (
     <header className="flex flex-col gap-8">
       <Link
-        href="/writing"
+        href={PAGES.writing.path}
         transitionTypes={['nav-back']}
         className="group -mx-1 flex w-fit items-center gap-1.5 rounded-md px-1 text-body-sm font-medium text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground-strong"
       >

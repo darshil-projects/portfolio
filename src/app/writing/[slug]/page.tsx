@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { WritingArticle } from '@/components/Writing';
-import { JsonLd } from '@/components/blocks/json-ld';
-import { PAGES } from '@/lib/pages';
+import { JsonLd } from '@/lib/seo/json-ld';
+import { PAGES } from '@/data/pages';
 import { getAllPosts, getPost, postPage } from '@/lib/posts';
-import { pageMetadata } from '@/lib/seo';
-import { pageGraph, postFields } from '@/lib/structured-data';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { pageGraph, postFields } from '@/lib/seo/structured-data';
 
 export const dynamicParams = false;
 
