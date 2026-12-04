@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 
 // Copies the code of the block it sits in. Reads the text from the <pre>
@@ -22,6 +23,7 @@ export function CopyButton() {
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
+      posthog.capture('code_sample_copied');
       setCopied(true);
     } catch {
       // Clipboard blocked (insecure origin or denied): leave the icon as is.

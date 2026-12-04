@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { PreviewCard } from '@base-ui/react/preview-card';
+import posthog from 'posthog-js';
 import { inlineLinkClass } from '@/components/blocks/inline-link';
 
 // An inline link that shows a preview image on hover or keyboard focus.
@@ -16,6 +17,7 @@ export function LinkPreview({ href, children }: { href: string; children: React.
         rel="noopener noreferrer"
         delay={150}
         closeDelay={100}
+        onClick={() => posthog.capture('outbound_link_opened')}
         className={inlineLinkClass}
       >
         {children}

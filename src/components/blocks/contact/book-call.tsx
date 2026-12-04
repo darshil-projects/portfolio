@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { getCalApi } from '@calcom/embed-react';
+import posthog from 'posthog-js';
 import { BOOKING } from '@/data/site';
 
 type CalApi = Awaited<ReturnType<typeof getCalApi>>;
@@ -33,6 +34,8 @@ export function BookCall({
   }, []);
 
   function open() {
+    posthog.capture('booking_opened');
+
     const cal = calRef.current;
     if (!cal) {
       window.open(BOOKING.url, '_blank', 'noopener,noreferrer');

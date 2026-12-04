@@ -1,4 +1,5 @@
 import { SketchTile } from '@/components/blocks/sketch-tile';
+import { TrackedProjectLink } from '@/components/blocks/projects/tracked-project-link';
 import type { Project } from '@/data/projects';
 
 // A project as a card: a transparent outer frame with its own border, and
@@ -7,10 +8,10 @@ import type { Project } from '@/data/projects';
 // radius = inner 12px + 8px padding + 1px border. The whole card is the link.
 export function ProjectCard({ id, name, tagline, href }: Project) {
   return (
-    <a
+    <TrackedProjectLink
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      projectId={id}
+      surface="card"
       className="project-frame block rounded-[21px] border border-border p-2"
     >
       <div className="project-card flex min-h-60 flex-col rounded-xl bg-background">
@@ -22,6 +23,6 @@ export function ProjectCard({ id, name, tagline, href }: Project) {
           <p className="text-body-sm text-foreground-muted">{tagline}</p>
         </div>
       </div>
-    </a>
+    </TrackedProjectLink>
   );
 }

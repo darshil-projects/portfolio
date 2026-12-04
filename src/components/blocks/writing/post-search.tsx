@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { IconSearch } from '@tabler/icons-react';
+import posthog from 'posthog-js';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
 
@@ -36,6 +37,9 @@ export function PostSearch({ value, onChange }: { value: string; onChange: (v: s
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
+            if (event.key === 'Enter' && value.trim()) {
+              posthog.capture('writing_search_performed');
+            }
             if (event.key === 'Escape') {
               onChange('');
               event.currentTarget.blur();

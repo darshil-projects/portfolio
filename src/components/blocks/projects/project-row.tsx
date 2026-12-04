@@ -1,4 +1,5 @@
 import { SketchTile } from '@/components/blocks/sketch-tile';
+import { TrackedProjectLink } from '@/components/blocks/projects/tracked-project-link';
 import type { Project } from '@/data/projects';
 
 // A project as a list row, built like a post row: the project's tile,
@@ -6,10 +7,10 @@ import type { Project } from '@/data/projects';
 // (globals.css, .sketch-row).
 export function ProjectRow({ id, name, tagline, href }: Project) {
   return (
-    <a
+    <TrackedProjectLink
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      projectId={id}
+      surface="row"
       className="sketch-row group -mx-3 flex items-center gap-4 rounded-2xl p-3"
     >
       <SketchTile motif={id} />
@@ -19,6 +20,6 @@ export function ProjectRow({ id, name, tagline, href }: Project) {
         </p>
         <p className="text-caption text-foreground-subtle">{tagline}</p>
       </div>
-    </a>
+    </TrackedProjectLink>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { IconCircleCheck, IconLoader2, IconSend2 } from '@tabler/icons-react';
+import posthog from 'posthog-js';
 import { sendMessage, type MessageField, type MessageState } from '@/lib/send-message';
 import { SITE } from '@/data/site';
 
@@ -71,6 +72,7 @@ export function ContactForm() {
       <form
         ref={formRef}
         action={formAction}
+        onSubmit={() => posthog.capture('contact_form_submission_started')}
         noValidate
         inert={sent}
         aria-label="Send me a message"

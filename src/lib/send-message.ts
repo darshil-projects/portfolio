@@ -1,7 +1,9 @@
 'use server';
 
+import { SeverityNumber } from '@opentelemetry/api-logs';
 import nodemailer from 'nodemailer';
 import { SITE } from '@/data/site';
+import { flushPostHogLogs, posthogLogger } from '@/instrumentation';
 import { escapeHtml } from '@/lib/format';
 
 // Server action behind the /contact form. Validates, then mails the message
@@ -53,6 +55,16 @@ export async function sendMessage(_prev: MessageState, formData: FormData): Prom
   const { SMTP_USER, SMTP_PASS, CONTACT_TO } = process.env;
   if (!SMTP_USER || !SMTP_PASS) {
     console.error('[send-message] SMTP_USER or SMTP_PASS is not set');
+    posthogLogger?.emit({
+      body: 'Contact message delivery unavailable',
+      severityNumber: SeverityNumber.WARN,
+      attributes: {
+        event: 'contact_message_delivery_completed',
+        status: 'failed',
+        failure_reason: 'smtp_not_configured',
+      },
+    });
+    await flushPostHogLogs();
     return { status: 'failed', values, errors: {}, id };
   }
 
@@ -84,9 +96,28 @@ export async function sendMessage(_prev: MessageState, formData: FormData): Prom
       `,
     });
 
+    posthogLogger?.emit({
+      body: 'Contact message delivered',
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        event: 'contact_message_delivery_completed',
+        status: 'sent',
+      },
+    });
+    await flushPostHogLogs();
     return { status: 'sent', values, errors: {}, id };
   } catch (error) {
     console.error('[send-message]', error);
+    posthogLogger?.emit({
+      body: 'Contact message delivery failed',
+      severityNumber: SeverityNumber.ERROR,
+      attributes: {
+        event: 'contact_message_delivery_completed',
+        status: 'failed',
+        failure_reason: 'mail_transport_error',
+      },
+    });
+    await flushPostHogLogs();
     return { status: 'failed', values, errors: {}, id };
   }
 }

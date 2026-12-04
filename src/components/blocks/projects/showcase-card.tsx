@@ -3,18 +3,19 @@ import { ProjectIcon } from '@/components/blocks/projects/project-icon';
 import { BrowserWindow } from '@/components/blocks/projects/browser-window';
 import { RepoCard } from '@/components/blocks/projects/repo-card';
 import { StageBadge } from '@/components/blocks/projects/stage-badge';
+import { TrackedProjectLink } from '@/components/blocks/projects/tracked-project-link';
 import { previewUrl, type Project } from '@/data/projects';
 
 // A project on /projects: the home card's double frame, with a wallpaper
 // filling the top and a small macOS Chrome window resting on it. Live
 // sites show a screenshot; projects without one show their repo's social
 // card. Below, one row: mark, name, stage. The whole card links out.
-export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview }: Project) {
+export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, preview }: Project) {
   return (
-    <a
+    <TrackedProjectLink
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      projectId={id}
+      surface="showcase"
       className="project-frame block rounded-[21px] border border-border p-2"
     >
       <div className="project-card flex flex-col overflow-hidden rounded-xl bg-background">
@@ -54,6 +55,6 @@ export function ShowcaseCard({ name, mark, href, stage, wallpaper, crop, preview
           <StageBadge stage={stage} />
         </div>
       </div>
-    </a>
+    </TrackedProjectLink>
   );
 }
