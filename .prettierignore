@@ -1,0 +1,24 @@
+# Build output and dependencies
+.next/
+node_modules/
+out/
+
+# Generated or locked
+pnpm-lock.yaml
+next-env.d.ts
+
+# Binary assets
+public/
+src/fonts/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Agent files: vendored skills, local launch config, and AGENTS.md
+# (next dev owns the block at its top and rewrites it)
+.agents/
+.claude/
+AGENTS.md
+skills-lock.json
