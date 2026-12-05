@@ -1,4 +1,5 @@
 import { GITHUB_HANDLE, PROJECT_LINKS } from '@/data/site';
+import { displayUrl } from '@/lib/format';
 
 /** A mark in public/icons, black on transparent. `scale` evens out
  *  marks drawn edge to edge against ones with padding in the file. */
@@ -29,7 +30,14 @@ export interface ProjectBrief {
 /** What the browser window on a /projects card shows: a screenshot of the
  *  live site, or a repo social card for projects without a site yet. */
 export type ProjectPreview =
-  | { kind: 'site'; src: string }
+  | {
+      kind: 'site';
+      /** A screenshot in public/images/screenshots, shown whole at its own
+       *  shape. Update width and height with the file. */
+      src: string;
+      width: number;
+      height: number;
+    }
   | {
       kind: 'repo';
       /** "owner/name" on GitHub */
@@ -58,9 +66,9 @@ export interface Project {
   brief: ProjectBrief[];
 }
 
-// Every project, in home and /projects order. Taglines and the Interwave
-// and Root briefs come from the old site; Oravity and Oravity Store carry no
-// problem line until Darshil writes one. Wallpapers alternate in a
+// Every project, in home and /projects order. Briefs say what each one
+// does in a line or two; Oravity and Oravity Store carry no problem line
+// until Darshil writes one. Wallpapers alternate in a
 // checkerboard across the 2×2 grid on /projects.
 export const PROJECTS: Project[] = [
   {
@@ -81,15 +89,15 @@ export const PROJECTS: Project[] = [
     brief: [
       {
         label: 'Problem',
-        text: 'Intercom’s pricing doesn’t scale down, and its AI costs extra on top. There’s no MCP server, and the interface gets in the way.',
+        text: 'An open-source Intercom. Intercom’s pricing doesn’t scale down, and its AI costs extra.',
       },
       {
         label: 'Approach',
-        text: 'Open-source customer support you host yourself. It ships with MCP, an SDK, and AI trained on your product, in an interface held to Linear’s standard.',
+        text: 'Customer support you host yourself, with MCP, an SDK, and AI trained on your product built in.',
       },
       {
         label: 'Status',
-        text: 'The architecture is done: Postgres underneath, deployable with one command, and MCP and SDK ready. Features are going in now.',
+        text: 'The architecture is done: Postgres, one-command deploy, MCP, and SDK. Features are going in now.',
       },
     ],
   },
@@ -112,15 +120,15 @@ export const PROJECTS: Project[] = [
     brief: [
       {
         label: 'Problem',
-        text: 'Every AI assistant forgets you when you close the tab. It doesn’t know your work, your context, or how you think.',
+        text: 'An OS-level AI agent that knows your work. Your context stays on your machine, offline by default.',
       },
       {
         label: 'Approach',
-        text: 'Root lives on your computer and works offline by default. It carries out tasks, remembers what matters, and learns from your feedback. A separate Rust security layer checks, sandboxes, and signs every action, so it only does what you’ve allowed.',
+        text: 'It runs tasks, remembers what matters, and learns from your feedback. A Rust security layer checks, sandboxes, and signs every action.',
       },
       {
         label: 'Status',
-        text: 'The spec is complete, with layers 0 to 9 designed end to end and the local inference engine defined. Implementation is underway.',
+        text: 'The spec is complete: layers 0 to 9 and the local inference engine. Implementation is underway.',
       },
     ],
   },
@@ -134,11 +142,16 @@ export const PROJECTS: Project[] = [
     stage: 'Live',
     wallpaper: 'dusk',
     crop: '70% 25%',
-    preview: { kind: 'site', src: '/images/screenshots/oravity.png' },
+    preview: {
+      kind: 'site',
+      src: '/images/screenshots/oravity.png',
+      width: 1642,
+      height: 883,
+    },
     brief: [
       {
         label: 'Approach',
-        text: 'A studio where I design and build products for founders, startups, and developers. Most of what ships from it goes into Oravity Store.',
+        text: 'A studio where I design and build products for founders, startups, and developers. Most of what ships goes into Oravity Store.',
       },
       { label: 'Status', text: `Live at ${displayUrl(PROJECT_LINKS.oravity)}.` },
     ],
@@ -153,7 +166,12 @@ export const PROJECTS: Project[] = [
     stage: 'Live',
     wallpaper: 'dawn',
     crop: '30% 75%',
-    preview: { kind: 'site', src: '/images/screenshots/oravity-store.png' },
+    preview: {
+      kind: 'site',
+      src: '/images/screenshots/oravity-store.png',
+      width: 1655,
+      height: 887,
+    },
     brief: [
       {
         label: 'Approach',
@@ -170,9 +188,4 @@ export const projectsIn = (group: ProjectGroup) =>
 /** Where a project's preview points, as the address bar shows it. */
 export function previewUrl({ href, preview }: Pick<Project, 'href' | 'preview'>): string {
   return preview.kind === 'repo' ? `github.com/${preview.repo}` : displayUrl(href);
-}
-
-// "https://store.oravity.io/" → "store.oravity.io"
-function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }

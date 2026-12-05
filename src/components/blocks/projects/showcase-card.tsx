@@ -7,9 +7,10 @@ import { TrackedProjectLink } from '@/components/blocks/projects/tracked-project
 import { previewUrl, type Project } from '@/data/projects';
 
 // A project on /projects: the home card's double frame, with a wallpaper
-// filling the top and a small macOS Chrome window resting on it. Live
-// sites show a screenshot; projects without one show their repo's social
-// card. Below, one row: mark, name, stage. The whole card links out.
+// behind a small macOS Chrome window. Live sites show their screenshot
+// whole, at its own shape, and the wallpaper grows around the window;
+// projects without one show their repo's social card. Below, one row:
+// mark, name and stage. The whole card links out.
 export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, preview }: Project) {
   return (
     <TrackedProjectLink
@@ -19,7 +20,7 @@ export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, pre
       className="project-frame block rounded-frame border border-border p-2"
     >
       <div className="project-card flex flex-col overflow-hidden rounded-xl bg-background">
-        <div className="relative isolate grid aspect-[4/3] place-items-center overflow-hidden px-4 sm:px-5">
+        <div className="relative isolate grid place-items-center overflow-hidden px-4 py-5 sm:px-5">
           <Image
             src={`/images/wallpapers/${wallpaper}.jpg`}
             alt=""
@@ -35,10 +36,11 @@ export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, pre
                 <Image
                   src={preview.src}
                   alt=""
-                  width={1650}
-                  height={885}
-                  sizes="(min-width: 640px) 320px, 90vw"
-                  className="absolute inset-0 size-full object-cover object-top"
+                  width={preview.width}
+                  height={preview.height}
+                  sizes="(min-width: 640px) 290px, 100vw"
+                  quality={90}
+                  className="block h-auto w-full"
                 />
               ) : (
                 <RepoCard repo={preview.repo} description={preview.description} mark={mark} />
@@ -48,7 +50,7 @@ export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, pre
         </div>
 
         <div className="flex items-center gap-2.5 px-3 py-3">
-          <ProjectIcon mark={mark} size="sm" />
+          <ProjectIcon mark={mark} />
           <h2 className="min-w-0 flex-1 truncate text-body-sm font-medium text-foreground">
             {name}
           </h2>

@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next';
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  images: {
+    // 90 keeps the text in /projects screenshots crisp; 75 is the default.
+    qualities: [75, 90],
+  },
+};
 
 export default nextConfig;

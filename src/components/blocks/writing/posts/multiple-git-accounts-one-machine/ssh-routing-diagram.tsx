@@ -49,16 +49,8 @@ export function SshRoutingDiagram() {
         tone="string"
         step={2}
       />
-      <Box x={464} y={44} w={176} name="Work account" sub="github.com" tone="keyword" step={4} />
-      <Box
-        x={464}
-        y={140}
-        w={176}
-        name="Personal account"
-        sub="github.com"
-        tone="keyword"
-        step={4}
-      />
+      <Box x={464} y={44} w={176} name="Work account" sub="@you-work" tone="keyword" step={4} />
+      <Box x={464} y={140} w={176} name="Personal account" sub="@you" tone="keyword" step={4} />
     </Diagram>
   );
 }

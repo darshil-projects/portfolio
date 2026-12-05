@@ -8,9 +8,14 @@ import { getSiteStats } from '@/lib/analytics';
 // How the site is read, in one panel of three cells split by hairlines:
 // page views, visitors and the length of a visit. Numbers come from PostHog
 // (lib/analytics.ts). The status beside the heading says whether they are
-// live or not connected yet, so empty cells never read as a real zero.
+// live or not connected yet. Not connected, every number is an em dash and
+// every chart a placeholder, so an empty cell never reads as a real zero.
 export async function SiteStats() {
   const stats = await getSiteStats();
+  const { live } = stats;
+
+  const value = (n: number, format: 'compact' | 'duration') =>
+    live ? <NumberTicker value={n} format={format} /> : <Pending />;
 
   return (
     <section aria-labelledby="stats-heading" className="flex flex-col gap-4">
@@ -18,30 +23,36 @@ export async function SiteStats() {
         <h2 id="stats-heading" className="section-label">
           By the numbers
         </h2>
-        <span className="stat-status flex h-6 items-center gap-1.5 rounded-full px-2.5 text-caption text-foreground-subtle">
+        <span
+          data-live={live || undefined}
+          className="stat-status flex h-6 items-center gap-2 rounded-full text-caption text-foreground-subtle"
+        >
           <span
             aria-hidden
-            className={`size-1.5 rounded-full ${stats.live ? 'live-dot bg-success' : 'bg-foreground-ghost'}`}
+            className={`stat-status-dot size-1.5 rounded-full ${live ? 'live-dot' : ''}`}
           />
-          {stats.live ? 'Live from PostHog' : 'Not connected'}
+          {live ? 'Live from PostHog' : 'Not connected'}
         </span>
       </div>
 
-      <div className="stats-panel grid divide-y divide-border-subtle overflow-hidden rounded-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div
+        data-live={live || undefined}
+        className="stats-panel grid divide-y divide-border-subtle overflow-hidden rounded-panel sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      >
         <StatCell
           label="Page views"
           note="Since launch"
-          value={<NumberTicker value={stats.pageViews.total} format="compact" />}
+          value={value(stats.pageViews.total, 'compact')}
         >
           <PageViewsChart data={stats.pageViews.months} />
         </StatCell>
         <StatCell
           label="Visitors"
           note="Unique people"
-          value={<NumberTicker value={stats.visitors.total} format="compact" />}
+          value={value(stats.visitors.total, 'compact')}
           aside={
             stats.visitors.countries.length > 0 && (
-              <ul aria-label="Top countries" className="flex pb-1.5">
+              <ul aria-label="Top countries" className="flex">
                 {stats.visitors.countries.map((code) => (
                   <li
                     key={code}
@@ -59,11 +70,24 @@ export async function SiteStats() {
         <StatCell
           label="Avg. visit"
           note="Per session"
-          value={<NumberTicker value={stats.avgVisitSeconds} format="duration" />}
+          value={value(stats.avgVisitSeconds, 'duration')}
         >
           <VisitLength seconds={stats.avgVisitSeconds} />
         </StatCell>
       </div>
     </section>
+  );
+}
+
+// A number that isn't there yet: an em dash in the faintest ink, read out
+// as "no data" so a screen reader never hears a dash.
+function Pending() {
+  return (
+    <>
+      <span aria-hidden className="text-foreground-ghost">
+        —
+      </span>
+      <span className="sr-only">No data</span>
+    </>
   );
 }

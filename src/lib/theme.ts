@@ -1,10 +1,18 @@
-// Themes in swatch order, left to right (navbar theme menu).
-// The CSS for each lives in globals.css: light is :root, dark is .dark, and
-// the tints are [data-theme='…'].
+// Themes in menu order (the notch's theme menu). The CSS for each lives in
+// globals.css: light is :root, dark is .dark, and the tints are
+// [data-theme='…'].
 export const THEMES = ['light', 'dark', 'sky', 'rose', 'mint'] as const;
 export type Theme = (typeof THEMES)[number];
 
-// Light until a visitor picks another theme in the navbar menu.
+export const THEME_LABELS: Record<Theme, string> = {
+  light: 'Light',
+  dark: 'Dark',
+  sky: 'Sky',
+  rose: 'Rose',
+  mint: 'Mint',
+};
+
+// Light until a visitor picks another theme in the notch.
 export const DEFAULT_THEME: Theme = 'light';
 const STORAGE_KEY = 'theme';
 
@@ -18,7 +26,7 @@ export function currentTheme(): Theme {
 }
 
 // Every change to <html data-theme> reaches subscribers, so the theme menu
-// stay right whichever code set the theme. For useSyncExternalStore.
+// stays right whichever code set the theme. For useSyncExternalStore.
 export function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
@@ -27,14 +35,14 @@ export function subscribeTheme(onChange: () => void) {
 
 // Applies a theme and saves it. Color transitions are switched off for the
 // frame the colors change, so every transition on the page doesn't fire at
-// once and smear the switch. The theme menu's swatches are exempt: the ring
-// fades from the old one to the new one while the page swaps instantly.
+// once and smear the switch. The notch is exempt, so it still reshapes
+// from its menu back to its bar while the page swaps instantly.
 export function setTheme(next: Theme) {
   const root = document.documentElement;
 
   const freeze = document.createElement('style');
   freeze.append(
-    document.createTextNode('*:not(.theme-dot),*::before,*::after{transition:none !important}'),
+    document.createTextNode('*:not(.notch-shell),*::before,*::after{transition:none !important}'),
   );
   document.head.append(freeze);
 

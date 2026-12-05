@@ -5,6 +5,7 @@ import { compilePost } from '@/components/blocks/writing/article/post-body';
 import { PostContents } from '@/components/blocks/writing/article/post-contents';
 import { PostFilter } from '@/components/blocks/writing/post-filter';
 import { PostHeader } from '@/components/blocks/writing/article/post-header';
+import { PostProse } from '@/components/blocks/writing/article/post-prose';
 import { NoteDivider } from '@/components/layout/note-divider';
 import { PageHeader } from '@/components/layout/page-header';
 import { PAGES } from '@/data/pages';
@@ -27,20 +28,27 @@ export function WritingIndex({ posts }: { posts: PostMeta[] }) {
 }
 
 // /writing/[slug], top to bottom: header (back link, date and tags,
-// title, summary), the sections as a contents list, the post, a closing
-// note, more posts, and the way back.
+// title, summary), the sections as a contents list (a pinned rail in the
+// left margin on wide screens), the post, a closing note, more posts, and
+// the way back.
 export async function WritingArticle({ post, more }: { post: Post; more: PostMeta[] }) {
   const { body, sections } = await compilePost(post.slug, post.content);
 
   return (
     <article className="flex flex-col gap-12">
       <PostHeader {...post} />
-      <PostContents sections={sections} />
-      <div className="post-prose">{body}</div>
+      <div className="post-layout flex flex-col gap-12">
+        <PostContents sections={sections} />
+        <PostProse>{body}</PostProse>
+      </div>
       <NoteDivider icon={IconBookmark}>Figured out once. Written down for next time.</NoteDivider>
       <footer className="flex flex-col gap-4">
         {more.length > 0 && (
-          <section aria-labelledby="more-heading" className="flex flex-col gap-4">
+          <section
+            aria-labelledby="more-heading"
+            data-section="Keep reading"
+            className="flex flex-col gap-4"
+          >
             <h2 id="more-heading" className="section-label">
               Keep reading
             </h2>

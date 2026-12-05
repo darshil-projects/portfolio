@@ -7,7 +7,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { ChartBaseline } from '@/components/blocks/footer/chart-baseline';
+import { ChartPlaceholder } from '@/components/blocks/footer/chart-placeholder';
 
 const config = {
   people: { label: 'Visitors', color: 'var(--background-hover)' },
@@ -15,13 +15,15 @@ const config = {
 
 const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-// Unique visitors for each of the last seven weeks. This week stands out.
+// Unique visitors for each of the last seven weeks. Past weeks sit back in
+// the hover surface; this week stands out in meta gray. An empty week keeps a 4px
+// stub, the same slot the placeholder draws, so zero never looks missing.
 export function VisitorsChart({ data }: { data: { week: string; people: number }[] }) {
-  if (data.length === 0) return <ChartBaseline />;
+  if (data.length === 0) return <ChartPlaceholder />;
 
   return (
-    <ChartContainer config={config} className="aspect-auto h-20 w-full">
-      <BarChart data={data} margin={{ top: 0, right: 0, bottom: 0, left: 0 }} barCategoryGap={5}>
+    <ChartContainer config={config} className="aspect-auto h-full w-full">
+      <BarChart data={data} margin={{ top: 0, right: 0, bottom: 0, left: 0 }} barCategoryGap="30%">
         <ChartTooltip
           cursor={false}
           content={
@@ -34,7 +36,7 @@ export function VisitorsChart({ data }: { data: { week: string; people: number }
             />
           }
         />
-        <Bar dataKey="people" radius={5} isAnimationActive={false}>
+        <Bar dataKey="people" radius={3} minPointSize={4} isAnimationActive={false}>
           {data.map((entry, i) => (
             <Cell
               key={entry.week}

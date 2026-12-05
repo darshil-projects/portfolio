@@ -8,7 +8,11 @@ import { projectsIn } from '@/data/projects';
 // Home: what I build and what I do, then a link to /projects.
 export function ProjectsOverview() {
   return (
-    <section aria-label="Projects" className="flex flex-col gap-10">
+    <section
+      aria-label="Projects"
+      data-section={PAGES.projects.title}
+      className="flex flex-col gap-10"
+    >
       <div className="flex flex-col gap-4">
         <h2 className="section-label">Things I&rsquo;ve built</h2>
         <div className="grid gap-6 sm:grid-cols-2">

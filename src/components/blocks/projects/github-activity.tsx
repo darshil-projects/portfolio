@@ -13,7 +13,7 @@ export async function GitHubActivity() {
   const calendar = await getContributions();
 
   return (
-    <section aria-labelledby="github-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="github-heading" data-section="GitHub" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="github-heading" className="section-label">
           On GitHub

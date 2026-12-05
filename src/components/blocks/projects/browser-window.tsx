@@ -63,7 +63,7 @@ export function BrowserWindow({
         <IconDotsVertical stroke={2} />
       </div>
 
-      <div className="relative aspect-[1650/885] overflow-hidden bg-background">{children}</div>
+      <div className="bg-background">{children}</div>
     </div>
   );
 }

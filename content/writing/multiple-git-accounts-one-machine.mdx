@@ -1,21 +1,21 @@
 ---
 title: 'Multiple Git accounts on one machine'
 publishedAt: '2026-02-11'
-summary: 'One SSH key per account, a host alias for each key, and a Git identity that follows the folder. Work and personal repos stop stepping on each other.'
+summary: 'One SSH key per account, a host alias for each key, and a Git identity that follows the folder, so work and personal repos stay apart.'
 tags: ['git', 'ssh', 'setup']
 ---
 
-One laptop, two GitHub accounts, and no commits pushed as the wrong person. This is the setup I use every day, and you only set it up once.
+I use one laptop for two GitHub accounts, one for work and one personal. This is the setup I run every day. You set it up once, and every commit and push after that goes out as the right person.
 
 ## Why the accounts collide
 
-Two separate tools get it wrong, in two separate ways.
+Two tools are involved, and each one gets it wrong on its own.
 
-SSH decides who you are to GitHub. Every remote that starts with `git@github.com` offers the same key, and GitHub reads that key to pick the account. A push from a work repo can land as your personal account, or get rejected because that account has no access.
+SSH decides which account you push as. Every remote that starts with `git@github.com` offers the same key, and GitHub picks the account from that key. A push from a work repo can land on your personal account, or fail because that account has no access.
 
-Git decides who wrote the commit. It keeps one `user.name` and `user.email` for the whole machine unless you tell it otherwise, so work commits go out with your personal email, or the other way round.
+Git decides who wrote the commit. It uses one `user.name` and `user.email` for the whole machine unless you tell it otherwise, so work commits carry your personal email, or the reverse.
 
-Steps 1 to 3 let the remote URL pick the key. Step 4 lets the folder pick the email.
+Steps 1 to 3 let the remote URL pick the key. Step 4 lets the folder pick the email. Step 5 checks both.
 
 ## 1. Make a key for each account
 
@@ -24,11 +24,11 @@ ssh-keygen -t ed25519 -C "you@work.com" -f ~/.ssh/id_ed25519_work
 ssh-keygen -t ed25519 -C "you@personal.com" -f ~/.ssh/id_ed25519_personal
 ```
 
-Add each public key, the `.pub` file, to its own account in GitHub under Settings, then SSH and GPG keys.
+Add each public key, the `.pub` file, to its own account on GitHub under Settings, then SSH and GPG keys.
 
 <Note>
-  GitHub accepts a key on one account only. Add the same key to a second account and GitHub reports
-  it as already in use, so each account needs a key of its own.
+  GitHub accepts a key on one account only. Add it to a second account and GitHub says the key is
+  already in use, so each account needs its own.
 </Note>
 
 ## 2. Give each key a host alias
@@ -47,18 +47,18 @@ Host github.com-personal
   IdentitiesOnly yes
 ```
 
-Both aliases connect to `github.com`. The only difference between them is the key they send.
+Both aliases connect to `github.com`. They differ only in the key they send.
 
 <SshRoutingDiagram />
 
 <Note>
-  `IdentitiesOnly yes` makes SSH offer that key and nothing else. Without it, SSH also tries every
-  key loaded in your agent, and GitHub signs you in as whichever account matches first.
+  `IdentitiesOnly yes` makes SSH send that key and no other. Without it, SSH also offers every key
+  in your agent, and GitHub signs you in as whichever account matches first.
 </Note>
 
 ## 3. Clone through the alias
 
-Use the alias where the URL would say `github.com`:
+Put the alias where the URL says `github.com`:
 
 ```bash
 git clone git@github.com-work:org/repo.git
@@ -72,7 +72,7 @@ git remote set-url origin git@github.com-personal:you/repo.git
 
 ## 4. Let the folder pick the identity
 
-Setting `user.email` inside every repo works until the day you forget. I keep work repos in one folder and personal repos in another, and Git switches identity by path:
+Setting `user.email` in every repo works until the day you forget. I keep work repos in one folder and personal repos in another, and Git picks the identity from the path:
 
 ```ini title="~/.gitconfig"
 [user]
@@ -91,23 +91,28 @@ Setting `user.email` inside every repo works until the day you forget. I keep wo
   email = you@work.com
 ```
 
-The personal file is the same with your personal email. Keep the trailing slash in `gitdir:`, because that is what makes it match every repo under the folder.
+The personal file is the same, with your personal email. Keep the trailing slash in `gitdir:`. It makes the rule match every repo under the folder, not only the folder itself.
 
 <IdentityDiagram />
 
-`useConfigOnly` stops Git from guessing an email from your machine's hostname. A repo outside both folders can't commit until you give it an identity, and that error is better than a commit under the wrong name. For a one-off repo, run `git config user.email "you@work.com"` inside it.
+`useConfigOnly` stops Git from guessing an email from your machine's hostname. In a repo outside both folders, Git refuses to commit until you give it an identity, and that error is better than a commit under the wrong name. For a one-off repo, run `git config user.email "you@work.com"` inside it.
 
 ## 5. Check before you push
 
-```bash
+Each alias should greet its own account:
+
+```bash {2,4}#out
 ssh -T git@github.com-work
+Hi you-work! You've successfully authenticated, but GitHub does not provide shell access.
 ssh -T git@github.com-personal
+Hi you! You've successfully authenticated, but GitHub does not provide shell access.
 ```
 
-Each one should greet its own account by username. Then, inside a repo:
+Inside a work repo, Git should name your work email:
 
-```bash
+```bash {2}#out
 git config user.email
+you@work.com
 ```
 
 If either answer is wrong, check the `IdentityFile` path, the `IdentitiesOnly` line, or which folder the repo sits in.

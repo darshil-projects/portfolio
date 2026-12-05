@@ -5,14 +5,17 @@
 export function PostHeading({
   id,
   'data-step': step,
+  'data-section': section,
   children,
 }: {
   id?: string;
   'data-step'?: string;
+  /** The heading's text without its step number: the notch's section name. */
+  'data-section'?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <h2 id={id} className={step ? 'post-step' : undefined}>
+    <h2 id={id} data-section={section} className={step ? 'post-step' : undefined}>
       <a href={`#${id}`} className="post-anchor">
         {step && (
           <span aria-hidden className="post-step-number icon-tile">

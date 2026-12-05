@@ -6,6 +6,7 @@ import { Container } from '@/components/layout/container';
 import { PageTransition } from '@/components/layout/page-transition';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
+import { Notch } from '@/components/Notch';
 import { JsonLd } from '@/lib/seo/json-ld';
 import { rootMetadata } from '@/lib/seo/metadata';
 import { SITE } from '@/data/site';
@@ -36,6 +37,17 @@ const dancingScript = Dancing_Script({
 
 export const metadata: Metadata = rootMetadata;
 
+// Built as a list: Prettier's class sorter trims the space a template
+// literal would need before a conditional class.
+const htmlClass = [
+  interVariable.variable,
+  dancingScript.variable,
+  'h-full',
+  DEFAULT_THEME === 'dark' && 'dark',
+]
+  .filter(Boolean)
+  .join(' ');
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     // The server renders the default theme; THEME_SCRIPT swaps in a saved one
@@ -44,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang={SITE.language}
       data-theme={DEFAULT_THEME}
       data-scroll-behavior="smooth"
-      className={`${interVariable.variable} ${dancingScript.variable} h-full${DEFAULT_THEME === 'dark' ? 'dark' : ''}`}
+      className={htmlClass}
       suppressHydrationWarning
     >
       <head>
@@ -62,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </main>
           <Footer />
         </Container>
+        <Notch />
       </body>
     </html>
   );

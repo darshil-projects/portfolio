@@ -18,7 +18,11 @@ export function ProjectsShowcase() {
 
       <GitHubActivity />
 
-      <section aria-label="All projects" className="grid gap-x-5 gap-y-12 sm:grid-cols-2">
+      <section
+        aria-label="All projects"
+        data-section={PAGES.projects.title}
+        className="grid gap-x-5 gap-y-12 sm:grid-cols-2"
+      >
         {PROJECTS.map((project) => (
           <article key={project.id} id={project.id} className="flex scroll-mt-10 flex-col gap-5">
             <ShowcaseCard {...project} />

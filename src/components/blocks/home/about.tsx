@@ -9,7 +9,7 @@ import { PROJECT_LINKS, SITE, SOCIAL } from '@/data/site';
 // them without breaking its rhythm. Hovering one shows its preview.
 export function About() {
   return (
-    <section aria-labelledby="about-heading">
+    <section aria-labelledby="about-heading" data-section={PAGES.home.title} className="-mt-6">
       {/* The page's only h1, so search engines read the name as its topic. */}
       <h1 id="about-heading" className="sr-only">
         {SITE.name}, {SITE.role}

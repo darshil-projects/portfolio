@@ -1,30 +1,19 @@
 import Image from 'next/image';
 import type { ProjectMark } from '@/data/projects';
 
-const SIZES = {
-  md: { tile: 'size-10 rounded-tile', mark: 'size-5.5' },
-  sm: { tile: 'size-7 rounded-lg', mark: 'size-4' },
-} as const;
-
-// The tile a project's mark sits in. Edge, lift and top highlight come
-// from `.icon-tile` in globals.css. Marks are black on transparent, so
-// dark mode inverts them.
-export function ProjectIcon({
-  mark,
-  size = 'md',
-}: {
-  mark: ProjectMark;
-  size?: keyof typeof SIZES;
-}) {
+// The small tile a project's mark sits in, beside its name on the /projects
+// showcase. Edge, lift and top highlight come from `.icon-tile` in
+// globals.css. Marks are black on transparent, so dark mode inverts them.
+export function ProjectIcon({ mark }: { mark: ProjectMark }) {
   return (
-    <span aria-hidden className={`icon-tile grid shrink-0 place-items-center ${SIZES[size].tile}`}>
+    <span aria-hidden className="icon-tile grid size-7 shrink-0 place-items-center rounded-lg">
       <Image
         src={mark.src}
         alt=""
-        width={22}
-        height={22}
+        width={16}
+        height={16}
         style={{ scale: mark.scale }}
-        className={`${SIZES[size].mark} object-contain dark:invert`}
+        className="size-4 object-contain dark:invert"
       />
     </span>
   );

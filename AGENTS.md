@@ -35,12 +35,12 @@ src/
   components/
     Home.tsx  Projects.tsx  …     main page components, PascalCase, directly here
     layout/                       shells and dividers every page uses (container, page-transition, page-header, section-divider, note-divider)
-    blocks/<feature>/             pieces of one feature: home, navbar, projects, writing, contact, footer, not-found
+    blocks/<feature>/             pieces of one feature: home, navbar, notch, projects, writing, contact, footer, not-found
     blocks/writing/               list pieces (post-row, post-filter, …) at its root, then:
       article/                    a post page's frame: header, contents, body compiler, h2
       mdx/                        tags every post can use: code blocks, Note, diagram primitives
       posts/<slug>/               one folder per post: a file per component + index.ts, registered in posts/index.ts
-    blocks/                       only pieces used by two or more features (inline-link, more-link, sketch-tile)
+    blocks/                       only pieces used by two or more features (inline-link, more-link, sketch-tile, sketch-row)
     ui/                           shadcn registry output only, no app logic
   data/
     site.ts                       facts about me: name, links, socials, booking, avatar path
@@ -48,9 +48,11 @@ src/
     projects.ts                   PROJECTS, one list (group built | run)
   lib/
     posts.ts                      reads and validates content/writing; Post types live here
-    format.ts                     formatDate, slugify, splitStep, escapeHtml
+    format.ts                     formatDate, displayUrl, slugify, splitStep, escapeHtml
     rehype-headings.ts            h2 ids and the post's contents list, in one pass
     theme.ts  analytics.ts  track.ts  github.ts  send-message.ts
+    active-section.ts             the notch's current section ([data-section] markers)
+    use-element-size.ts           measured size, for the notch's width and height motion
     seo/                          metadata, structured-data, json-ld, og-image (entry), feed, llms
       og/                         share card: tokens, assets, parts, card layout, per-page copy
     utils.ts                      shadcn's cn, for components/ui only
@@ -59,7 +61,7 @@ src/
   instrumentation-client.ts       PostHog init (Next convention, must sit in src/)
 ```
 
-- **Main page components** (`Home.tsx`, `Projects.tsx`, `Writing.tsx`, `Contact.tsx`, `NotFound.tsx`, `Navbar.tsx`, `Footer.tsx`) only arrange blocks. Logic and detail live in their blocks.
+- **Main page components** (`Home.tsx`, `Projects.tsx`, `Writing.tsx`, `Contact.tsx`, `NotFound.tsx`, `Navbar.tsx`, `Notch.tsx`, `Footer.tsx`) only arrange blocks. Logic and detail live in their blocks.
 - **One source per fact.** Page paths, titles and taglines come from `PAGES`; project names, links and taglines from `PROJECTS`; handles and URLs from `site.ts`. Never retype a path, a page line or a URL in a component.
 - **Types live with their data or logic** (`Project` in `data/projects.ts`, `Post` in `lib/posts.ts`). No `types/` folder; ambient declarations go in `src/env.d.ts`.
 - **Naming.** Main page components are PascalCase. Every other file is kebab-case. Use named exports everywhere except Next's own files (`page`, `layout`, `not-found`, `opengraph-image`, `icon`).

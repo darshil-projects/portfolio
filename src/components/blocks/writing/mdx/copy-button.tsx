@@ -19,7 +19,11 @@ export function CopyButton() {
   }, [copied]);
 
   async function copy() {
-    const code = ref.current?.closest('figure')?.querySelector('pre')?.textContent;
+    // Every line but the command output (`{n}#out` in the fence).
+    const lines = ref.current
+      ?.closest('figure')
+      ?.querySelectorAll<HTMLElement>('pre [data-line]:not([data-highlighted-line-id="out"])');
+    const code = Array.from(lines ?? [], (line) => line.textContent).join('\n');
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);

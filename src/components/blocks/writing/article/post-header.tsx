@@ -10,7 +10,7 @@ import type { PostMeta } from '@/lib/posts';
 // it) and the summary as a lead.
 export function PostHeader({ slug, title, summary, publishedAt, tags = [] }: PostMeta) {
   return (
-    <header className="flex flex-col gap-8">
+    <header data-section={title} className="flex flex-col gap-8">
       <Link
         href={PAGES.writing.path}
         transitionTypes={['nav-back']}

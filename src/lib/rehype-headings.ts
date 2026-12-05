@@ -44,7 +44,12 @@ export function rehypeHeadings(collect: PostSection[]) {
         seen.set(base, count);
         const id = count === 1 ? base : `${base}-${count}`;
 
-        node.properties = { ...node.properties, id, ...(step && { dataStep: step }) };
+        node.properties = {
+          ...node.properties,
+          id,
+          dataSection: label,
+          ...(step && { dataStep: step }),
+        };
         if (step) {
           const text = firstText(node);
           if (text?.value) text.value = text.value.replace(/^\s*\d+\.\s+/, '');

@@ -119,6 +119,31 @@
   /* Motion. Replaces Tailwind's default ease-out with a stronger curve, so
      every `ease-out` (ours and shadcn's) starts fast and settles. */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  /* A critically damped spring (no bounce) sampled for linear(): it leaves
+     fast and settles softly, for shapes that resize, like the notch. */
+  --ease-spring: linear(
+    0,
+    0.0616,
+    0.1912,
+    0.3374,
+    0.4751,
+    0.594,
+    0.6916,
+    0.7689,
+    0.8288,
+    0.8743,
+    0.9084,
+    0.9337,
+    0.9523,
+    0.9658,
+    0.9756,
+    0.9826,
+    0.9877,
+    0.9913,
+    0.9939,
+    0.9957,
+    1
+  );
 }
 
 /* Layering. Tailwind has no z-index namespace, so these stay plain
@@ -186,15 +211,20 @@
   --traffic-zoom: oklch(0.74 0.17 145);
   --traffic-edge: oklch(0 0 0 / 12%); /* hairline that keeps the dots crisp on white */
 
-  /* Theme swatches (navbar theme menu), left to right: dark, light, sky,
-     rose, mint. Each dot wears the page it stands for, a touch richer so a
-     pale tint still reads as a color at 20px. Dark is a soft charcoal rather than
-     black, so it doesn't punch a hole in the light pages. */
+  /* Theme swatches (the notch's theme menu). Each wears the page it
+     stands for, a touch richer so a pale tint still reads as a color at
+     10px. Dark is a soft charcoal rather than black, so it doesn't punch a
+     hole in the light pages. The deep dot of each palette mixes toward
+     --swatch-ink. */
   --swatch-dark: oklch(0.3 0 0);
   --swatch-light: oklch(0.985 0 0);
   --swatch-sky: oklch(0.82 0.075 232);
   --swatch-rose: oklch(0.86 0.055 12);
   --swatch-mint: oklch(0.85 0.075 168);
+  --swatch-ink: oklch(0.22 0 0);
+
+  /* The notch's top-edge glass highlight. */
+  --notch-highlight: oklch(1 0 0 / 80%);
 
   /* Shadow ring: a 1px ring, a short lift and ambient depth, in place of a
      border that would only be there for depth. Tints inherit these. */
@@ -210,13 +240,8 @@
     0 0 0 1px oklch(0 0 0 / 7%), 0 1px 1px oklch(0 0 0 / 4%), 0 2px 3px -1px oklch(0 0 0 / 6%),
     inset 0 1px 0 oklch(1 0 0 / 70%);
 
-  /* App tile on a project wallpaper (/projects). It sits on a photo, not on
-     the page, so it is the same frosted white in every theme. */
-  --tile-on-image: oklch(1 0 0 / 82%);
-  --on-image: oklch(1 0 0); /* marks drawn over a photo */
-  --shadow-tile-on-image:
-    0 0 0 1px oklch(1 0 0 / 40%), 0 10px 24px -8px oklch(0.2 0.1 290 / 45%),
-    0 2px 6px oklch(0.2 0.1 290 / 20%), inset 0 1px 0 oklch(1 0 0 / 90%);
+  /* Marks drawn over a photo: the same white in every theme. */
+  --on-image: oklch(1 0 0);
 }
 
 .dark {
@@ -275,6 +300,7 @@
 
   /* Depth shadows vanish on a dark page, so the ring is all that's left. */
   --shadow-border: 0 0 0 1px oklch(1 0 0 / 8%);
+  --notch-highlight: oklch(1 0 0 / 6%);
   --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 13%);
 
   /* On dark the ring carries the edge; the highlight is faint and the drop
@@ -583,124 +609,198 @@
     }
   }
 
-  /* Theme menu (navbar). The gear is plain: subtle, stepping up to strong
-     on hover or while its panel is open, and turning a sixth of a turn
-     (one tooth) so it reads as a dial. The panel grows from the gear:
-     150ms in, 100ms out, scale and fade only (fade only for reduced motion). */
-  .theme-trigger {
-    -webkit-tap-highlight-color: transparent;
-    transition: color 150ms var(--ease-out);
+  /* Notch: a glass bar docked at the bottom center (blocks/notch). The
+     popover color at 78% over a backdrop blur; edges inside out: a top
+     highlight, a 1px ring, a lighter 4px halo so the two read as separate
+     edges, then the lift. Width and height follow the measured view
+     (notch-shell.tsx) on the spring curve. */
+  .notch-dock {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
   }
-  .theme-trigger[data-popup-open] {
-    color: var(--foreground-strong);
-  }
-  .theme-gear {
-    transition: rotate 300ms var(--ease-out);
-  }
-  @media (hover: hover) {
-    .theme-trigger:hover {
-      color: var(--foreground-strong);
-    }
+  .notch-shell {
+    outline: 1px solid transparent; /* edge in forced-colors mode */
+    background-color: color-mix(in oklch, var(--background-popover) 78%, transparent);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      inset 0 1px 0 var(--notch-highlight),
+      0 0 0 1px var(--border),
+      0 0 0 5px var(--border-subtle),
+      var(--shadow-lg);
+    transition:
+      width 450ms var(--ease-spring),
+      height 450ms var(--ease-spring);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .theme-trigger[data-popup-open] .theme-gear {
-      rotate: 60deg;
+    .notch-shell {
+      animation: notch-in 400ms var(--ease-out) backwards;
     }
-  }
-  .theme-popup {
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity 150ms var(--ease-out),
-      scale 150ms var(--ease-out);
-  }
-  .theme-popup[data-starting-style],
-  .theme-popup[data-ending-style] {
-    opacity: 0;
-    scale: 0.96;
-  }
-  .theme-popup[data-ending-style] {
-    transition-duration: 100ms;
   }
   @media (prefers-reduced-motion: reduce) {
-    .theme-gear {
+    .notch-shell {
       transition: none;
-    }
-    .theme-popup[data-starting-style],
-    .theme-popup[data-ending-style] {
-      scale: 1;
+      animation: page-fade 200ms var(--ease-out) backwards;
     }
   }
 
-  /* Swatches in the panel: 20px dots, each wearing its theme, with an
-     inset hairline so white reads on white and charcoal on dark. The
-     current one gets a ring set off by the panel's own color; hover shows
-     a quieter ring. Current is read off <html data-theme>, so it is right
-     on first paint. Forced colors keep the transparent outline. */
-  .theme-swatch {
+  /* Soft blur along the bottom edge behind the notch: three backdrop
+     blurs, each stronger and masked shorter, so the page fades into it
+     rather than meeting a line. */
+  .notch-edge-blur {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: -1;
+    height: 7rem;
+  }
+  .notch-edge-blur > * {
+    position: absolute;
+    inset: 0;
+  }
+  .notch-edge-blur > :nth-child(1) {
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(to top, #000 18%, transparent 40%);
+  }
+  .notch-edge-blur > :nth-child(2) {
+    backdrop-filter: blur(4px);
+    mask-image: linear-gradient(to top, #000 10%, transparent 26%);
+  }
+  .notch-edge-blur > :nth-child(3) {
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(to top, #000 5%, transparent 15%);
+  }
+
+  /* Views (the bar, each panel) rest on the shell's bottom center, so the
+     shell grows up and out around them. The new view fades in out of a
+     light blur just after the shell starts moving; the old one stays on
+     top and fades out fast, so the two never read as one. */
+  .notch-view {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    width: max-content;
+    margin-inline: auto;
+  }
+  .notch-view-in {
+    animation: page-fade 200ms var(--ease-out) 60ms backwards;
+  }
+  .notch-view-out {
+    z-index: 1;
+    animation: notch-view-out 120ms var(--ease-out) forwards;
+  }
+  .notch-view-out .notch-item {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .notch-view-in {
+      animation-name: notch-view-in;
+      animation-duration: 260ms;
+    }
+    .notch-view-out {
+      animation-name: notch-view-leave;
+    }
+  }
+
+  /* The dashed hairline between the status and the menu trigger. */
+  .notch-divider {
+    width: 1px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--border-strong) 0 2px,
+      transparent 2px 4px
+    );
+  }
+
+  .notch-trigger,
+  .notch-item {
     -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
   }
-  .theme-dot {
-    display: block;
-    width: 20px;
-    height: 20px;
-    border-radius: 9999px;
-    outline: 1px solid transparent;
-    outline-offset: -1px;
-    box-shadow:
-      inset 0 0 0 1px var(--border),
-      0 0 0 2px var(--background-popover),
-      0 0 0 3.5px transparent;
-    transition: box-shadow 150ms var(--ease-out);
-  }
-  .theme-dot[data-swatch='dark'] {
-    background: var(--swatch-dark);
-  }
-  .theme-dot[data-swatch='light'] {
-    background: var(--swatch-light);
-  }
-  .theme-dot[data-swatch='sky'] {
-    background: var(--swatch-sky);
-  }
-  .theme-dot[data-swatch='rose'] {
-    background: var(--swatch-rose);
-  }
-  .theme-dot[data-swatch='mint'] {
-    background: var(--swatch-mint);
-  }
-  @media (hover: hover) {
-    .theme-swatch:hover .theme-dot {
-      box-shadow:
-        inset 0 0 0 1px var(--border),
-        0 0 0 2px var(--background-popover),
-        0 0 0 3.5px var(--border-strong);
-    }
-  }
-  [data-theme='dark'] .theme-dot[data-swatch='dark'],
-  [data-theme='light'] .theme-dot[data-swatch='light'],
-  [data-theme='sky'] .theme-dot[data-swatch='sky'],
-  [data-theme='rose'] .theme-dot[data-swatch='rose'],
-  [data-theme='mint'] .theme-dot[data-swatch='mint'] {
-    box-shadow:
-      inset 0 0 0 1px var(--border),
-      0 0 0 2px var(--background-popover),
-      0 0 0 3.5px var(--foreground-strong);
-  }
-
-  /* Navbar links: plain text. Subtle, stepping up to strong on hover; the
-     current page is strong. Subtle rather than muted, so the current page
-     stands clear of the rest in every theme. */
-  .nav-link {
+  .notch-item {
     color: var(--foreground-subtle);
-    -webkit-tap-highlight-color: transparent;
-    transition: color 150ms var(--ease-out);
   }
-  .nav-link[aria-current='page'] {
+  .notch-item[aria-checked='true'],
+  .notch-item[aria-current='page'] {
+    background-color: var(--background-hover);
     color: var(--foreground-strong);
   }
   @media (hover: hover) {
-    .nav-link:hover {
+    .notch-trigger:hover,
+    .notch-item:hover {
+      background-color: var(--background-hover);
       color: var(--foreground-strong);
     }
+  }
+
+  /* A panel's rows arrive one after another, settling 6px out of a blur
+     as the shell finishes growing. */
+  .notch-item {
+    animation: page-fade 200ms var(--ease-out) calc(90ms + var(--i) * 35ms) backwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .notch-item {
+      animation-name: notch-item-in;
+      animation-duration: 300ms;
+    }
+  }
+
+  /* The section name: the label's width eases to the new name, the new
+     name rises 4px out of a blur and the old one leaves upward. Reduced
+     motion keeps the cross-fade only. */
+  .notch-label {
+    overflow: hidden;
+    transition: width 450ms var(--ease-spring);
+  }
+  .notch-text-in {
+    animation: page-fade 300ms var(--ease-out) backwards;
+  }
+  .notch-text-out {
+    animation: notch-text-out 150ms var(--ease-out) forwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .notch-text-in {
+      animation-name: notch-text-in;
+    }
+    .notch-text-out {
+      animation-name: notch-text-leave;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notch-label {
+      transition: none;
+    }
+  }
+
+  /* A theme as three dots: its page color lightened toward the surface, as
+     is, and deepened toward ink. Each wears an inset hairline so white
+     reads on white and charcoal on dark. */
+  .palette[data-swatch='light'] {
+    --swatch: var(--swatch-light);
+  }
+  .palette[data-swatch='dark'] {
+    --swatch: var(--swatch-dark);
+  }
+  .palette[data-swatch='sky'] {
+    --swatch: var(--swatch-sky);
+  }
+  .palette[data-swatch='rose'] {
+    --swatch: var(--swatch-rose);
+  }
+  .palette[data-swatch='mint'] {
+    --swatch: var(--swatch-mint);
+  }
+  .palette > * {
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .palette-dot-light {
+    background-color: color-mix(in oklch, var(--swatch) 55%, var(--background-popover));
+  }
+  .palette-dot-base {
+    background-color: var(--swatch);
+  }
+  .palette-dot-deep {
+    background-color: color-mix(in oklch, var(--swatch), var(--swatch-ink) 30%);
   }
 
   /* The header holds still through page transitions: it is its own view
@@ -767,16 +867,11 @@
     }
   }
 
-  .showcase-tile {
-    border: 1px solid transparent;
-    background-color: var(--tile-on-image);
-    box-shadow: var(--shadow-tile-on-image);
-    backdrop-filter: blur(12px);
-  }
-
   /* Browser window on the showcase wallpaper: macOS Chrome drawn small.
-     The window is a size container and every measure inside is in cqw,
-     so tab, address bar and page shrink together with the card. Corners
+     The window is a size container and its chrome is in cqw, so tab and
+     address bar shrink together with the card. A screenshot inside shows
+     whole at its own shape (see showcase-card), and nothing moves
+     the window: a transform would put it between pixels and soften it. Corners
      stay on the radius scale: a modest radius that doesn't grow with the
      window. */
   .browser-window {
@@ -786,12 +881,6 @@
     border-radius: var(--radius-md);
     background-color: var(--background-elevated);
     box-shadow: var(--shadow-border), var(--shadow-lg);
-    transition: translate 500ms var(--ease-out);
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .project-frame:hover .browser-window {
-      translate: 0 -1.5%;
-    }
   }
 
   /* Tab strip: lights, one active tab, then the new-tab plus */
@@ -1060,6 +1149,24 @@
     }
   }
 
+  /* Home's fourth post, when there are more than three: a soft blur, then
+     the page color washing over it, so the list trails off into "See all
+     writing". Static, so nothing to reduce for motion. */
+  .post-fade {
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+  }
+  .post-fade > * {
+    filter: blur(1.5px);
+  }
+  .post-fade::after {
+    content: '';
+    position: absolute;
+    inset: 0 -0.75rem;
+    background: linear-gradient(to bottom, transparent, var(--background) 75%);
+  }
+
   /* Search (/writing): the old site's pill inside a ringed frame. The frame
      firms its edge on hover and while the field has focus, and the pill
      steps down to the page surface as you type. */
@@ -1121,23 +1228,28 @@
     }
   }
 
-  /* Code card: a transparent card with the cards' ring and a soft drop.
-     Inside, a raised header card with its own ring holds the label and the
-     copy button; the code sits below on the page surface. Long lines
-     scroll inside the card, never the page. */
-  .code-figure {
-    margin-block: 1.75rem;
-    overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-border), var(--shadow-xs);
+  /* Code card and diagram card: the contact card's double frame. A hairline
+     band on the panel surface carries the label (code) or the caption
+     (diagram); inside it a raised screen holds the content, white in light
+     themes. Long lines scroll inside the screen, never the page. */
+  .code-figure,
+  .diagram {
+    margin-block: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-frame);
+    background-color: var(--background-panel);
+    padding: 0 0.5rem 0.5rem;
   }
-  .code-header {
-    margin: 0.25rem 0.25rem 0;
+  .code-screen,
+  .diagram-scroll {
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
-    background-color: var(--background-panel);
+    background-color: var(--background-popover);
     box-shadow: var(--shadow-border), var(--shadow-xs);
+    scrollbar-width: thin;
+  }
+  .code-screen {
+    overflow: hidden;
   }
   .code-figure pre {
     overflow-x: auto;
@@ -1169,21 +1281,44 @@
     color: var(--foreground-secondary);
   }
   /* The prompt, drawn before each command so copying takes the command
-     alone. One mono string colored per part: user@host green, ":" and "$"
-     in the text color, "~" blue. Each stop is counted in ch. */
+     alone. */
   .code-terminal [data-line]::before {
-    content: 'darshil@ubuntu:~$ ';
-    background: linear-gradient(
-      to right,
-      var(--code-comment) 0 14ch,
-      var(--foreground-subtle) 14ch 15ch,
-      var(--code-keyword) 15ch 16ch,
-      var(--foreground-subtle) 16ch
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+    content: '$ ';
+    color: var(--foreground-ghost);
     user-select: none;
+  }
+  /* Output lines (`{n}#out` in the fence): what the shell printed back. No
+     prompt, a step quieter than the command. */
+  .code-terminal [data-highlighted-line-id='out']::before {
+    content: none;
+  }
+  /* Output wraps to the card instead of widening it: contain keeps the
+     line out of the grid's max-content width. */
+  .code-terminal [data-highlighted-line-id='out'] {
+    contain: inline-size;
+    white-space: pre-wrap;
+  }
+  .code-terminal [data-highlighted-line-id='out'] span {
+    color: var(--foreground-subtle);
+  }
+
+  /* Post blocks (code cards, notes, diagrams) arrive once as they scroll
+     into view (PostProse): a 300ms fade up 12px out of a 4px blur. Reduced
+     motion keeps the fade. */
+  .post-prose [data-reveal] {
+    transition: opacity 300ms var(--ease-out);
+  }
+  .post-prose [data-reveal='ready'] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-prose [data-reveal] {
+      transition-property: opacity, filter, translate;
+    }
+    .post-prose [data-reveal='ready'] {
+      filter: blur(4px);
+      translate: 0 12px;
+    }
   }
 
   /* Post body. Reading size and color follow the home page's prose; headings
@@ -1302,6 +1437,35 @@
     }
   }
 
+  /* Contents rail. From 84rem the page margin fits a 16rem list with every
+     label on one line, a 4rem gap, and a gutter to the window: the list
+     leaves the flow and sits 4rem left of the column (clear of the step
+     numbers hanging 2.25rem into the margin), as tall as the post, with
+     the list pinned inside while you read. The column never moves. The
+     page's entrance mask covers the column only, so the rail fades in on
+     its own once the page has landed. */
+  @media (width >= 84rem) {
+    .post-layout {
+      position: relative;
+    }
+    .post-contents {
+      position: absolute;
+      inset-block: 0;
+      right: calc(100% + 4rem);
+      width: 16rem;
+    }
+    .post-contents nav {
+      position: sticky;
+      top: 2.5rem;
+    }
+  }
+  @media (width >= 84rem) and (prefers-reduced-motion: no-preference) {
+    .post-contents nav {
+      animation: page-fade 300ms var(--ease-out)
+        calc(var(--page-enter-delay) + var(--page-enter) - 150ms) backwards;
+    }
+  }
+
   /* Note: an aside one step above the page. */
   .post-prose .post-note p {
     margin: 0;
@@ -1322,30 +1486,23 @@
 /* Diagrams in posts --------------------------------------------------------- */
 
 @layer components {
-  /* The figure keeps the reading column, like every other block. A
-     transparent card: the page shows through, a hairline ring marks the
-     edge. On narrow screens it scrolls sideways inside itself rather
-     than shrinking its labels. Shapes and lines wobble through an SVG filter
-     (Diagram), so they read as drawn by hand; text stays crisp. */
+  /* Shares the code card's frame (above). The screen comes first and the
+     caption sits in the band under it. On narrow screens the drawing
+     scrolls sideways inside the screen rather than shrinking its labels. */
   .diagram {
-    margin-block: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0;
   }
   .diagram-scroll {
     overflow-x: auto;
-    border: 1px solid transparent;
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-border), var(--shadow-xs);
     padding: 1.75rem 1.5rem;
-    scrollbar-width: thin;
   }
   .diagram figcaption {
+    padding: 0.625rem 0.75rem 0.75rem;
     color: var(--foreground-subtle);
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
     text-align: center;
+    text-wrap: balance;
   }
 
   .dg-box {
@@ -1414,30 +1571,34 @@
     fill: var(--code-keyword);
   }
 
-  /* Entrance, once, when the diagram scrolls into view (DiagramReveal).
-     Boxes fade up 6px a column at a time, 90ms apart; each connector draws
-     from its source as the column before it lands. */
+  /* Entrance, once, when the diagram scrolls into view (PostProse).
+     After the card lands, boxes fade up 6px a column at a time, 90ms
+     apart, and each connector draws from its source as the column before
+     it lands. Reduced motion keeps the fade only. */
   [data-reveal] .dg-item {
-    transition:
-      opacity 400ms var(--ease-out),
-      translate 400ms var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 90ms);
-  }
-  [data-reveal] .dg-wire {
-    stroke-dasharray: 1;
-    transition: stroke-dashoffset 450ms var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 90ms + 60ms);
+    transition: opacity 400ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms + 150ms);
   }
   [data-reveal='ready'] .dg-item {
     opacity: 0;
-    translate: 0 6px;
   }
-  [data-reveal='ready'] .dg-wire {
-    stroke-dashoffset: 1;
-  }
-  /* Arrowheads wait for their line. */
-  [data-reveal='ready'] .dg-wire {
-    marker-end: none;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] .dg-item {
+      transition-property: opacity, translate;
+    }
+    [data-reveal='ready'] .dg-item {
+      translate: 0 6px;
+    }
+    [data-reveal] .dg-wire {
+      stroke-dasharray: 1;
+      transition: stroke-dashoffset 450ms var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 90ms + 210ms);
+    }
+    /* Arrowheads wait for their line. */
+    [data-reveal='ready'] .dg-wire {
+      stroke-dashoffset: 1;
+      marker-end: none;
+    }
   }
 }
 
@@ -1488,20 +1649,41 @@
     border: 1px solid transparent;
     box-shadow: var(--shadow-border), var(--shadow-xs);
   }
-  /* Each cell takes the panel surface under a pointer. */
+  /* Live, each cell takes the panel surface under a pointer (its charts
+     answer with a tooltip). Not connected, there is nothing to point at. */
   .stat-cell {
     transition: background-color 150ms var(--ease-out);
   }
   @media (hover: hover) {
-    .stat-cell:hover {
+    .stats-panel[data-live] .stat-cell:hover {
       background-color: var(--background-panel);
     }
   }
-  .stat-status,
   .stat-chip {
     border: 1px solid transparent;
     background-color: var(--background);
     box-shadow: var(--shadow-border);
+  }
+  /* Status: live, a ringed pill with a green dot that breathes; not
+     connected, plain meta text after a hollow dot, so it reads as a fact,
+     not an alert. */
+  .stat-status[data-live] {
+    border: 1px solid transparent;
+    padding-inline: 0.625rem;
+    background-color: var(--background);
+    box-shadow: var(--shadow-border);
+  }
+  .stat-status-dot {
+    box-shadow: inset 0 0 0 1px var(--foreground-ghost);
+  }
+  .stat-status[data-live] .stat-status-dot {
+    background-color: var(--success);
+    box-shadow: none;
+  }
+  /* Numbers: tabular so the count-up holds still, and the em dash that
+     stands in for one keeps the number's height. */
+  .stat-value {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -1645,6 +1827,56 @@ a:focus-visible .footer-arrow {
 @keyframes page-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes notch-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+@keyframes notch-item-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(3px);
+  }
+}
+@keyframes notch-view-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes notch-view-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes notch-view-leave {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes notch-text-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+    filter: blur(4px);
+  }
+}
+@keyframes notch-text-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes notch-text-leave {
+  to {
+    opacity: 0;
+    translate: 0 -4px;
+    filter: blur(4px);
   }
 }
 ::view-transition-group(site-header) {

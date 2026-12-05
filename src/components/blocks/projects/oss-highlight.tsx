@@ -25,7 +25,7 @@ export function OssHighlight() {
         <span aria-hidden className="mx-1.5">
           &bull;
         </span>
-        Architecture is public. First PR welcome.
+        Architecture is public. Pull requests welcome.
       </p>
     </a>
   );

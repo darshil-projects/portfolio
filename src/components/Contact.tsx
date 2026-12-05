@@ -13,21 +13,29 @@ export function ContactSection() {
     <div className="flex flex-col gap-14">
       <PageHeader {...PAGES.contact} />
 
-      <section aria-labelledby="reach-heading" className="flex flex-col gap-4">
+      <section
+        aria-labelledby="reach-heading"
+        data-section="Reach me"
+        className="flex flex-col gap-4"
+      >
         <h2 id="reach-heading" className="section-label">
           Ways to reach me
         </h2>
         <ReachList />
       </section>
 
-      <section aria-labelledby="message-heading" className="flex flex-col gap-4">
+      <section
+        aria-labelledby="message-heading"
+        data-section="Message"
+        className="flex flex-col gap-4"
+      >
         <h2 id="message-heading" className="section-label">
           Or message me directly
         </h2>
         <MessageCard />
       </section>
 
-      <section aria-labelledby="help-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="help-heading" data-section="Help" className="flex flex-col gap-4">
         <h2 id="help-heading" className="section-label">
           Where I can help
         </h2>

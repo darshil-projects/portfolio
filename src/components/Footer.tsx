@@ -7,13 +7,14 @@ import { IconArrowUp } from '@tabler/icons-react';
 import { SITE } from '@/data/site';
 
 // Site footer, on every page, in three bands: the stats panel; the main
-// band, the signature and role on the left with the two link columns on
-// the right, the signature resting on the same line as the last link; then a bottom bar with the Spotify pill, the
-// copyright and a way back up under a hairline. It keeps the reading column,
-// so it lines up with the navbar. On phones each band stacks.
+// band, with the signature and role on the left and the two link columns
+// on the right, the signature resting on the line of the last link; then
+// a bottom bar under a hairline with the Spotify pill, the copyright and a
+// way back up. It keeps the reading column, so it lines up with the
+// navbar. On phones each band stacks.
 export function Footer() {
   return (
-    <footer className="flex flex-col gap-14 pt-4">
+    <footer data-section="Footer" className="flex flex-col gap-14 pt-4">
       <SectionDivider />
       <SiteStats />
       <div className="flex flex-col gap-12 sm:flex-row sm:items-end sm:justify-between">

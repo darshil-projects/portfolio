@@ -28,7 +28,7 @@ export async function RepoCard({
   ];
 
   return (
-    <div className="repo-card absolute inset-0">
+    <div className="repo-card aspect-[1650/885]">
       <div className="repo-card-body">
         <div className="flex items-start justify-between gap-[4cqw]">
           <div className="min-w-0">

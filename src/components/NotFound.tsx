@@ -1,7 +1,7 @@
 import { MissingPath } from '@/components/blocks/not-found/missing-path';
 import { PageRow } from '@/components/blocks/not-found/page-row';
 import { PageHeader } from '@/components/layout/page-header';
-import { NAV, NOT_FOUND, PAGES } from '@/data/pages';
+import { NAV, NOT_FOUND } from '@/data/pages';
 
 // The 404 page, in the same rhythm as every other page: a title and one
 // line, then one labelled list built like the post rows, each with a tiny
@@ -27,12 +27,7 @@ export function NotFound() {
         <ul className="flex flex-col gap-0.5">
           {NAV.map((key) => (
             <li key={key}>
-              <PageRow
-                href={PAGES[key].path}
-                page={key}
-                name={PAGES[key].title}
-                description={PAGES[key].tagline}
-              />
+              <PageRow page={key} />
             </li>
           ))}
         </ul>

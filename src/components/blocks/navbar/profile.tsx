@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { PAGES } from '@/data/pages';
 import { AVATAR, SITE } from '@/data/site';
 
 // Avatar, name and role, at the start of the navbar. Links home. The name is
@@ -7,7 +8,7 @@ import { AVATAR, SITE } from '@/data/site';
 // the column's edge, in line with the nav links and the text below.
 export function Profile() {
   return (
-    <Link href="/" className="-m-1 flex w-fit items-center gap-3 rounded-xl p-1">
+    <Link href={PAGES.home.path} className="-m-1 flex w-fit items-center gap-3 rounded-xl p-1">
       <Image
         src={AVATAR}
         alt=""

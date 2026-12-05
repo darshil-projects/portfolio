@@ -1,11 +1,10 @@
-import { DiagramReveal } from '@/components/blocks/writing/mdx/diagram-reveal';
-
 // Primitives for the inline diagrams in posts. Every color is a site token
 // (globals.css, .diagram), so diagrams follow the theme. Boxes are 56px
 // tall with a name over a mono label, the label colored like code in
 // VS Code (a path reads as a string, a host as a type). Lines are straight
 // and orthogonal, starting from a small dot and ending in an open arrow.
-// `step` orders the entrance; `accent` marks the one or two focal elements.
+// `step` orders the entrance (PostProse reveals the figure); `accent` marks
+// the one or two focal elements.
 
 export type Tone = 'string' | 'type' | 'keyword' | 'function';
 
@@ -128,7 +127,7 @@ type DiagramProps = {
 export function Diagram({ id, title, desc, width, height, caption, children }: DiagramProps) {
   return (
     <figure className="diagram">
-      <DiagramReveal>
+      <div className="diagram-scroll">
         <svg
           viewBox={`-4 -4 ${width + 8} ${height + 8}`}
           role="img"
@@ -141,7 +140,7 @@ export function Diagram({ id, title, desc, width, height, caption, children }: D
           <Defs id={id} />
           {children}
         </svg>
-      </DiagramReveal>
+      </div>
       <figcaption>{caption}</figcaption>
     </figure>
   );

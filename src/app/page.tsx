@@ -18,7 +18,7 @@ export default function HomePage() {
       <JsonLd
         data={pageGraph({ type: 'ProfilePage', page: PAGES.home, fields: profileFields() })}
       />
-      <Home posts={getAllPosts().slice(0, 3)} />
+      <Home posts={getAllPosts().slice(0, 4)} />
     </>
   );
 }

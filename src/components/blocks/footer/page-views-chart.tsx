@@ -7,10 +7,10 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { ChartBaseline } from '@/components/blocks/footer/chart-baseline';
+import { ChartPlaceholder } from '@/components/blocks/footer/chart-placeholder';
 
 const config = {
-  total: { label: 'Page views', color: 'var(--foreground-subtle)' },
+  total: { label: 'Page views', color: 'var(--foreground-muted)' },
 } satisfies ChartConfig;
 
 const month = new Intl.DateTimeFormat('en-US', {
@@ -19,18 +19,18 @@ const month = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-// Running total of page views, month by month: a thin line over a fill
-// that fades out toward the baseline. A line needs two months to draw.
+// Running total of page views, month by month: a smooth line over a fill
+// that fades out before it reaches the baseline. A line needs two months.
 export function PageViewsChart({ data }: { data: { month: string; total: number }[] }) {
-  if (data.length < 2) return <ChartBaseline />;
+  if (data.length < 2) return <ChartPlaceholder />;
 
   return (
-    <ChartContainer config={config} className="aspect-auto h-20 w-full">
-      <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+    <ChartContainer config={config} className="aspect-auto h-full w-full">
+      <AreaChart data={data} margin={{ top: 4, right: 2, bottom: 0, left: 2 }}>
         <defs>
           <linearGradient id="page-views-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--foreground-ghost)" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="var(--foreground-ghost)" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--color-total)" stopOpacity={0.14} />
+            <stop offset="100%" stopColor="var(--color-total)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <ChartTooltip
@@ -47,13 +47,19 @@ export function PageViewsChart({ data }: { data: { month: string; total: number 
         />
         <Area
           dataKey="total"
-          type="linear"
+          type="monotone"
           stroke="var(--color-total)"
           strokeWidth={1.5}
+          strokeLinecap="round"
           fill="url(#page-views-fill)"
           fillOpacity={1}
           isAnimationActive={false}
-          activeDot={{ r: 3, fill: 'var(--foreground-muted)', strokeWidth: 0 }}
+          activeDot={{
+            r: 3.5,
+            fill: 'var(--foreground-strong)',
+            stroke: 'var(--background)',
+            strokeWidth: 2,
+          }}
         />
       </AreaChart>
     </ChartContainer>

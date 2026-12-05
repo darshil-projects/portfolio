@@ -24,6 +24,11 @@ export function slugify(text: string): string {
     .replace(/\s+/g, '-');
 }
 
+// "https://store.oravity.io/" → "store.oravity.io", as an address bar shows it.
+export function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
 // Strips a leading step number: "3. Clone through the alias" → step 3.
 export function splitStep(text: string): { step: string | null; label: string } {
   const match = text.match(/^(\d+)\.\s+(.*)$/);

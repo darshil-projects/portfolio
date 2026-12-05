@@ -47,10 +47,11 @@ function monthLabels(weeks: ContributionCalendar['weeks']) {
 
 // The contribution calendar: one column per week, Sunday at the top.
 // Cells rise in week by week on load. Hovering the grid dims every day but
-// the one under the pointer, which grows and is named in the line below (instantly: hover is
-// too frequent to animate text);
-// otherwise that line holds the year's total. Motion lives in globals.css. Screen readers get the total from the figure's label. On
-// narrow screens the year scrolls sideways and opens on the latest week.
+// the one under the pointer, which grows and is named in the line below,
+// instantly, since hover is too frequent to animate text; otherwise that
+// line holds the year's total. Motion lives in globals.css. Screen readers
+// get the total from the figure's label. On narrow screens the year
+// scrolls sideways and opens on the latest week.
 export function ContributionGraph({ calendar }: { calendar: ContributionCalendar }) {
   const { weeks, total } = calendar;
   const [hovered, setHovered] = useState<ContributionDay | null>(null);
