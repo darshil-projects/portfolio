@@ -4,7 +4,7 @@
 // keeps the footer clear of the notch docked over it.
 export function Container({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-10 pb-28 sm:pt-14 sm:pb-32">
+    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-28 pb-28 sm:pt-32 sm:pb-32">
       <div className="mx-auto flex w-full max-w-prose flex-col gap-12">{children}</div>
     </div>
   );
