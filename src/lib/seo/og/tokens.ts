@@ -3,47 +3,52 @@
 // under the same role names. Keep them in step with `:root`.
 
 export const OG_COLOR = {
-  background: '#ffffff', //  --background          oklch(1 0 0)
-  strong: '#000000', //      --foreground-strong   oklch(0.04 0 0)
-  foreground: '#121212', //  --foreground          oklch(0.18 0 0)
-  muted: '#525252', //       --foreground-muted    oklch(0.439 0 0)
-  subtle: '#6f6f6f', //      --foreground-subtle   oklch(0.54 0 0)
-  ghost: '#9e9e9e', //       --foreground-ghost    oklch(0.7 0 0)
-  border: 'rgba(0, 0, 0, 0.09)', //       --border
-  borderSubtle: 'rgba(0, 0, 0, 0.05)', // --border-subtle
-  brand: '145, 59, 230', //  --brand  oklch(0.56 0.24 302), as r, g, b for alpha
+  background: '#ffffff', //      --background          oklch(1 0 0)
+  strong: '#000000', //          --foreground-strong   oklch(0.04 0 0)
+  subtle: '#6f6f6f', //          --foreground-subtle   oklch(0.54 0 0)
+  ghost: '#9e9e9e', //           --foreground-ghost    oklch(0.7 0 0)
+  borderStrong: '#d6d6d6', //    --border-strong       oklch(0 0 0 / 16%), on white
+  imageOutline: 'rgba(0, 0, 0, 0.1)', // better-ui's image outline, light
 } as const;
 
-/** A hairline in the page's ink at `alpha`. */
-export const ink = (alpha: number) => `rgba(0, 0, 0, ${alpha})`;
-
-// Three sizes, each with its line-height and tracking, like the site's
-// type scale. Display follows --text-heading-xl's leading and tracking;
-// everything else is one label size.
+// Three sizes, each with a whole-pixel line box so every edge lands on a
+// pixel: name 32/40 and role 24/24 stack to the avatar's 64; a post's
+// title is display 48/54.
 export const OG_TYPE = {
-  display: { fontSize: 72, lineHeight: 1.1, letterSpacing: '-0.022em' },
-  displayLong: { fontSize: 56, lineHeight: 1.1, letterSpacing: '-0.022em' },
-  label: { fontSize: 26, lineHeight: 1.3, letterSpacing: '0' },
+  display: { fontSize: 48, lineHeight: '54px', letterSpacing: '-0.025em' },
+  name: { fontSize: 32, lineHeight: '40px', letterSpacing: '-0.015em' },
+  role: { fontSize: 24, lineHeight: '24px', letterSpacing: '-0.01em' },
 } as const;
 
-/** Titles past this length step down to `displayLong`. */
-export const LONG_TITLE = 32;
-
-// Geometry. The card is 1200×630; a hairline frame sits FRAME in from every
-// edge, and the grid behind the portrait runs on CELL squares from it.
+// Geometry on an 8px grid. Dotted rails sit RAIL in from every edge (the
+// same frame as Oravity's cards); content starts INSET inside them. My
+// name sits at the top; a painting runs along the bottom rail, as wide as
+// the frame, fading up into white. A page card says nothing else, so its
+// painting is tall (starts at y 198, name row ends at 160). A post card
+// adds its title under the name, so its painting is the short band: a
+// two-line title ends at y 306 and the band starts at 310, still fully
+// transparent there.
 export const OG_SIZE = { width: 1200, height: 630 };
-export const FRAME = 56;
-export const CELL = 56;
+export const RAIL = 48;
+export const DOT = { size: 2, period: 8 } as const;
+export const INSET = 48;
 
-// Spacing on one 8px step: between groups at least twice the space within.
-export const SPACE = {
-  inset: 48, //   frame to content
-  group: 64, //   name row to headline
-  within: 32, //  headline to chips
-  chip: 10, //    between chips
-  portrait: 24, // text column to the portrait's shoulders
+const ART_WIDTH = OG_SIZE.width - RAIL * 2;
+export const ART = {
+  tall: { width: ART_WIDTH, height: 384 },
+  short: { width: ART_WIDTH, height: 272 },
+} as const;
+export const TEXT = {
+  left: RAIL + INSET,
+  top: RAIL + INSET,
+  width: OG_SIZE.width - (RAIL + INSET) * 2,
 } as const;
 
-// Where the portrait stands and how far its grid and glow reach.
-export const PORTRAIT = { size: 480, right: 32, bottom: -4 } as const;
-export const GLOW = { x: 948, y: 330, rx: 270, ry: 250 } as const;
+// Spacing: between groups at least twice the space within one.
+export const SPACE = {
+  group: 32, // name row to a post's title
+  name: 16, //  avatar to name, name to crumb
+} as const;
+
+/** The illustrated avatar beside my name: the name row's height. */
+export const AVATAR_SIZE = 64;

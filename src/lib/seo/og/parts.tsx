@@ -1,240 +1,165 @@
-import {
-  CELL,
-  FRAME,
-  GLOW,
-  LONG_TITLE,
-  OG_COLOR,
-  OG_SIZE,
-  OG_TYPE,
-  PORTRAIT,
-  SPACE,
-  ink,
-} from '@/lib/seo/og/tokens';
+/* eslint-disable @next/next/no-img-element -- Satori renders plain <img> */
+import { AVATAR_SIZE, DOT, OG_COLOR, OG_SIZE, OG_TYPE, SPACE } from '@/lib/seo/og/tokens';
 
-// The pieces a share card is built from, back to front. Satori lays out
-// with flexbox only and draws a radial gradient with a seam at its box
-// edge, so fades here are per line or a blurred shadow instead.
+// The pieces a share card is built from. Satori lays out with flexbox only,
+// drops tiled gradients and needs display:flex on every multi-child div.
 
-/* Background --------------------------------------------------------------- */
+/* Frame -------------------------------------------------------------------- */
 
-const cells = (from: number, to: number) =>
-  Array.from({ length: Math.floor((to - from) / CELL) + 1 }, (_, i) => from + i * CELL);
-
-/** A grid line's peak opacity, falling to 0 at `reach` from the portrait. */
-const fade = (distance: number, reach: number) =>
-  +(0.07 * Math.max(0, 1 - Math.abs(distance) / reach)).toFixed(3);
-
-const xs = cells(FRAME, OG_SIZE.width - FRAME).filter((x) => Math.abs(x - GLOW.x) < GLOW.rx);
-const ys = cells(FRAME, OG_SIZE.height - FRAME).filter((y) => Math.abs(y - GLOW.y) < GLOW.ry);
-
-/** Graph paper behind the portrait, on the frame's cells, fading from it. */
-export function Grid() {
-  return (
-    <>
-      {xs.map((x) => (
-        <div
-          key={`x${x}`}
-          style={{
-            position: 'absolute',
-            left: x,
-            top: FRAME,
-            width: 1,
-            height: OG_SIZE.height - FRAME * 2,
-            backgroundImage: `linear-gradient(to bottom, ${ink(0)}, ${ink(fade(x - GLOW.x, GLOW.rx))} 50%, ${ink(0)})`,
-          }}
-        />
-      ))}
-      {ys.map((y) => (
-        <div
-          key={`y${y}`}
-          style={{
-            position: 'absolute',
-            top: y,
-            left: GLOW.x - GLOW.rx,
-            width: GLOW.rx * 2,
-            height: 1,
-            backgroundImage: `linear-gradient(to right, ${ink(0)}, ${ink(fade(y - GLOW.y, GLOW.ry))} 50%, ${ink(0)})`,
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
-/** The one touch of brand: a faint violet wash behind the head. */
-export function Glow() {
+/** A dotted rail across the card, drawn dot by dot on the 8px period. */
+export function Rail({ axis, offset }: { axis: 'x' | 'y'; offset: number }) {
+  const vertical = axis === 'y';
+  const length = vertical ? OG_SIZE.height : OG_SIZE.width;
   return (
     <div
       style={{
         position: 'absolute',
-        left: GLOW.x - 80,
-        top: GLOW.y - 110,
-        width: 160,
-        height: 220,
-        borderRadius: 999,
-        background: `rgba(${OG_COLOR.brand}, 0.05)`,
-        boxShadow: `0 0 120px 70px rgba(${OG_COLOR.brand}, 0.045)`,
+        display: 'flex',
+        flexDirection: vertical ? 'column' : 'row',
+        gap: DOT.period - DOT.size,
+        ...(vertical
+          ? { left: offset - DOT.size / 2, top: DOT.period / 2 }
+          : { top: offset - DOT.size / 2, left: DOT.period / 2 }),
       }}
-    />
-  );
-}
-
-/** A hairline frame, edge to edge, with registration marks where it crosses. */
-export function Frame() {
-  const right = OG_SIZE.width - FRAME;
-  const bottom = OG_SIZE.height - FRAME;
-  return (
-    <>
-      {[FRAME, bottom].map((y) => (
+    >
+      {Array.from({ length: Math.floor(length / DOT.period) }, (_, i) => (
         <div
-          key={`h${y}`}
+          key={i}
           style={{
-            position: 'absolute',
-            left: 0,
-            top: y,
-            width: '100%',
-            height: 1,
-            background: OG_COLOR.borderSubtle,
+            width: DOT.size,
+            height: DOT.size,
+            borderRadius: DOT.size,
+            background: OG_COLOR.borderStrong,
           }}
         />
       ))}
-      {[FRAME, right].map((x) => (
-        <div
-          key={`v${x}`}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: x,
-            width: 1,
-            height: '100%',
-            background: OG_COLOR.borderSubtle,
-          }}
-        />
-      ))}
-      {[FRAME, right].flatMap((x) =>
-        [FRAME, bottom].map((y) => (
-          <div
-            key={`m${x}-${y}`}
-            style={{
-              display: 'flex',
-              position: 'absolute',
-              left: x - 7,
-              top: y - 7,
-              width: 15,
-              height: 15,
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                left: 7,
-                top: 0,
-                width: 1,
-                height: 15,
-                background: OG_COLOR.ghost,
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 7,
-                width: 15,
-                height: 1,
-                background: OG_COLOR.ghost,
-              }}
-            />
-          </div>
-        )),
-      )}
-    </>
-  );
-}
-
-/** My line portrait, standing on the card's bottom edge, over the frame. */
-export function Portrait({ src }: { src: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>
-    <img
-      src={src}
-      alt=""
-      width={PORTRAIT.size}
-      height={PORTRAIT.size}
-      style={{ position: 'absolute', right: PORTRAIT.right, bottom: PORTRAIT.bottom }}
-    />
-  );
-}
-
-/* Content ----------------------------------------------------------------- */
-
-/** My name, then where the card sits ("Projects", a post's date). */
-export function NameRow({ crumb, name }: { crumb?: string; name: string }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14, ...OG_TYPE.label }}>
-      <div style={{ color: OG_COLOR.foreground }}>{name}</div>
-      {crumb ? <div style={{ color: OG_COLOR.ghost }}>/</div> : null}
-      {crumb ? <div style={{ color: OG_COLOR.subtle }}>{crumb}</div> : null}
     </div>
   );
 }
 
-/** The one big line: ink fading to muted, so the eye starts at the top. */
-export function Headline({ children }: { children: string }) {
-  // A one-letter word ("I", "a") never ends a line on its own.
-  const text = children.replace(/ (\w) /g, ' $1 ');
+const MARK = 15;
+
+/** A small cross where two rails meet, like registration marks on a print sheet. */
+export function Mark({ x, y }: { x: number; y: number }) {
+  const line = { position: 'absolute', background: OG_COLOR.ghost } as const;
+  const mid = (MARK - 1) / 2;
   return (
     <div
       style={{
-        marginTop: SPACE.group,
-        ...(children.length > LONG_TITLE ? OG_TYPE.displayLong : OG_TYPE.display),
-        color: 'transparent',
-        backgroundImage: `linear-gradient(180deg, ${OG_COLOR.strong} 30%, ${OG_COLOR.muted} 115%)`,
-        backgroundClip: 'text',
-        textWrap: 'balance',
-        paddingBottom: 4,
+        position: 'absolute',
+        display: 'flex',
+        left: x - mid,
+        top: y - mid,
+        width: MARK,
+        height: MARK,
       }}
     >
-      {text}
+      <div style={{ ...line, left: mid, top: 0, width: 1, height: MARK }} />
+      <div style={{ ...line, top: mid, left: 0, width: MARK, height: 1 }} />
     </div>
   );
 }
 
-const MARK_HEIGHT = 20;
+/* Photo -------------------------------------------------------------------- */
 
-/** One real thing behind the headline: a project, a link, a tag. */
-export function Chip({
-  label,
-  mark,
+// avatar.jpg (768×1024) is a full-length photo, which turns to a blur at
+// icon size, so small renders crop to head and shoulders. CROP is that
+// square in the photo's own pixels.
+const PHOTO = { width: 768, height: 1024 };
+const CROP = { x: 235, y: 385, side: 290 };
+
+/** My photo cropped to a square of `size`, rounded by `radius`. */
+export function AvatarCrop({ src, size, radius }: { src: string; size: number; radius: number }) {
+  const scale = size / CROP.side;
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        display: 'flex',
+        position: 'relative',
+        overflow: 'hidden',
+        borderRadius: radius,
+      }}
+    >
+      <img
+        src={src}
+        alt=""
+        width={PHOTO.width * scale}
+        height={PHOTO.height * scale}
+        style={{ position: 'absolute', left: -CROP.x * scale, top: -CROP.y * scale }}
+      />
+    </div>
+  );
+}
+
+/* Content ------------------------------------------------------------------ */
+
+/** My illustrated avatar, round, with the 1px image outline drawn inside it. */
+function Avatar({ src }: { src: string }) {
+  return (
+    <div style={{ display: 'flex', position: 'relative', width: AVATAR_SIZE, height: AVATAR_SIZE }}>
+      <img
+        src={src}
+        alt=""
+        width={AVATAR_SIZE}
+        height={AVATAR_SIZE}
+        style={{ borderRadius: AVATAR_SIZE }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: AVATAR_SIZE,
+          boxShadow: `inset 0 0 0 1px ${OG_COLOR.imageOutline}`,
+        }}
+      />
+    </div>
+  );
+}
+
+/** My avatar, then my name (and where the card sits: "Projects") over my role. */
+export function NameRow({
+  avatar,
+  name,
+  role,
+  crumb,
 }: {
-  label: string;
-  mark?: { src: string; width: number; height: number };
+  avatar: string;
+  name: string;
+  role: string;
+  crumb?: string;
 }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: SPACE.name }}>
+      <Avatar src={avatar} />
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', gap: SPACE.name, ...OG_TYPE.name }}>
+          <div style={{ color: OG_COLOR.strong }}>{name}</div>
+          {crumb ? <div style={{ color: OG_COLOR.ghost }}>/</div> : null}
+          {crumb ? <div style={{ color: OG_COLOR.subtle }}>{crumb}</div> : null}
+        </div>
+        <div style={{ color: OG_COLOR.subtle, ...OG_TYPE.role }}>{role}</div>
+      </div>
+    </div>
+  );
+}
+
+// A one-letter word ("I", "a") never ends a line on its own.
+const keepShortWords = (text: string) => text.replace(/ (\w) /g, ' $1\u00a0');
+
+/** A post's title, wrapped balanced. */
+export function Title({ text }: { text: string }) {
   return (
     <div
       style={{
         display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        height: 52,
-        padding: mark ? '0 20px 0 16px' : '0 20px',
-        borderRadius: 999,
-        border: `1px solid ${OG_COLOR.border}`,
-        background: OG_COLOR.background,
-        boxShadow: `0 1px 2px ${ink(0.04)}, 0 4px 12px -4px ${ink(0.06)}`,
-        color: OG_COLOR.foreground,
-        ...OG_TYPE.label,
+        color: OG_COLOR.strong,
+        textWrap: 'balance',
+        ...OG_TYPE.display,
       }}
     >
-      {mark ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>
-        <img
-          src={mark.src}
-          alt=""
-          width={(MARK_HEIGHT * mark.width) / mark.height}
-          height={MARK_HEIGHT}
-        />
-      ) : null}
-      {label}
+      {keepShortWords(text)}
     </div>
   );
 }

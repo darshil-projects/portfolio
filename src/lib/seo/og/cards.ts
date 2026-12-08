@@ -1,30 +1,18 @@
 import { PAGES, type PageKey, type SitePage } from '@/data/pages';
-import { PROJECTS } from '@/data/projects';
-import { LOGOS, SITE } from '@/data/site';
-import { renderOgImage, type OgCard, type OgChip } from '@/lib/seo/og/card';
+import { SITE } from '@/data/site';
+import type { PostMeta } from '@/lib/posts';
+import { renderOgImage, type OgCard } from '@/lib/seo/og/card';
 
-// What each page's share card says. Headlines are the pages' own lines;
-// home's comes from the about text ("People call me a design engineer, an
-// AI engineer, and sometimes both"), AI engineer first.
-
-// Oravity Store shares Oravity's mark and sits under it, so the card names
-// the three marks: one row that stays clear of the platform's title label.
-const projectChips: OgChip[] = PROJECTS.filter(({ id }) => id !== 'oravity-store').map(
-  ({ name, mark }) => ({
-    label: name,
-    mark: { src: mark.src, width: 1, height: 1 }, // project marks are square
-  }),
-);
+// What each share card shows: my name, where it sits, and a painting.
+// Paintings from Darshil, dithered into the card's bottom band: 1104×384
+// for pages, 1104×272 under a post's title.
+const art = (name: string) => `/images/illustrations/share-${name}.png`;
 
 const CARDS: Record<PageKey, OgCard> = {
-  home: { title: 'AI engineer. Design engineer. Sometimes both.' },
-  projects: { crumb: PAGES.projects.title, title: PAGES.projects.tagline, chips: projectChips },
-  writing: { crumb: PAGES.writing.title, title: PAGES.writing.tagline },
-  contact: {
-    crumb: PAGES.contact.title,
-    title: PAGES.contact.tagline,
-    chips: [{ label: 'Book a call', mark: LOGOS.booking }, { label: SITE.email }],
-  },
+  home: { art: art('home') },
+  projects: { crumb: PAGES.projects.title, art: art('projects') },
+  writing: { crumb: PAGES.writing.title, art: art('writing') },
+  contact: { crumb: PAGES.contact.title, art: art('contact') },
 };
 
 // A page's share card, for the 3-line opengraph-image.tsx in its route:
@@ -37,3 +25,7 @@ export const pageOgImage = (page: SitePage) =>
     const key = (Object.keys(PAGES) as PageKey[]).find((k) => PAGES[k].path === page.path)!;
     return renderOgImage(CARDS[key]);
   };
+
+// A post's card: its title. The link preview shows the summary under it.
+export const postOgImage = ({ title }: PostMeta) =>
+  renderOgImage({ crumb: PAGES.writing.title, title, art: art('post') });

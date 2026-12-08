@@ -43,21 +43,6 @@ export const PROJECT_LINKS = {
   interwaveSource: `https://github.com/${GITHUB_HANDLE}/interwave`,
 } as const;
 
-/** A third-party logo in public/icons, used as is. `mono` marks are black
- *  and invert in dark mode; the rest keep their brand colors. */
-export interface Logo {
-  src: string;
-  width: number;
-  height: number;
-  mono?: boolean;
-}
-
-// Service logos. The share cards use the booking mark. File from Darshil,
-// unedited.
-export const LOGOS = {
-  booking: { src: '/icons/cal-com.svg', width: 213, height: 44, mono: true },
-} satisfies Record<string, Logo>;
-
 // Cal.com event behind "Book a call" on /contact. The embed opens it in a
 // modal; the url is the fallback when the embed can't load.
 export const BOOKING = {
@@ -66,9 +51,9 @@ export const BOOKING = {
   url: 'https://cal.com/darshilpatelwork/hire-me-as-a-freelancer',
 } as const;
 
-// My photo: the navbar, the favicon and structured data.
-export const AVATAR = '/images/profile/avatar.jpg';
+// My photo: the navbar, the favicon, the share cards and structured data.
+export const AVATAR = '/images/profile/Darshil.png';
 
-// My line portrait (Darshil's illustration), black ink on transparent,
-// for the share cards.
-export const AVATAR_LINE = '/images/profile/avatar-line.png';
+// My illustrated avatar (Darshil's drawing), cropped to head and shoulders,
+// for the share cards. 160×160.
+export const AVATAR_ILLUSTRATION = '/images/profile/avatar-illustration.jpg';

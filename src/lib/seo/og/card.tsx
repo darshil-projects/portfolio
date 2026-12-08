@@ -1,39 +1,36 @@
+/* eslint-disable @next/next/no-img-element -- Satori renders plain <img> */
 import { ImageResponse } from 'next/og';
 import { SITE } from '@/data/site';
-import { interMedium, markUrl, portrait } from '@/lib/seo/og/assets';
-import { Chip, Frame, Glow, Grid, Headline, NameRow, Portrait } from '@/lib/seo/og/parts';
-import { FRAME, OG_COLOR, OG_SIZE, PORTRAIT, SPACE } from '@/lib/seo/og/tokens';
+import { artUrl, avatarIllustration, interMedium } from '@/lib/seo/og/assets';
+import { Mark, NameRow, Rail, Title } from '@/lib/seo/og/parts';
+import { ART, OG_COLOR, OG_SIZE, RAIL, SPACE, TEXT } from '@/lib/seo/og/tokens';
 
-// The share card, laid out like a spec sheet on white: graph paper and a
-// faint brand wash behind my line portrait, which stands on the bottom
-// edge and breaks the hairline frame; on the left, my name, one headline
-// in my own words, and the real things behind it as chips.
+// The share card, in the same frame as Oravity's: dotted rails with
+// registration marks. My name sits at the top, and a painted scene rises
+// out of the white page along the bottom.
 //
-// Cards are seen at about 360px wide in a feed, with X laying the page
-// title over the bottom-left corner, so nothing sits below the chips.
-
-/** One real thing under the headline. `mark` is a file in public/. */
-export interface OgChip {
-  label: string;
-  mark?: { src: string; width: number; height: number };
-}
+// Cards are seen at about 360px wide in a feed, and most previews print the
+// page's title and description under the card. So a page's card says only
+// who and where, and gives the rest to the painting. A post's card keeps
+// its title: X shows the image with no title under it.
 
 export interface OgCard {
-  /** Where the card sits after my name: "Projects", a post's date. None on home. */
+  /** Where the card sits after my name: "Projects", "Writing". None on home. */
   crumb?: string;
-  title: string;
-  chips?: OgChip[];
+  /** A post's title. With one, the painting is the short band. */
+  title?: string;
+  /** Pre-dithered art in public/images/illustrations, top edge faded:
+   *  1104×384 for a page, 1104×272 for a post. */
+  art: string;
 }
 
-// The text column ends where the portrait's shoulders begin.
-const TEXT_WIDTH = OG_SIZE.width - PORTRAIT.size - FRAME - SPACE.inset - SPACE.portrait;
+const CORNERS = [RAIL, OG_SIZE.width - RAIL].flatMap((x) =>
+  [RAIL, OG_SIZE.height - RAIL].map((y) => ({ x, y })),
+);
 
-export async function renderOgImage({ crumb, title, chips = [] }: OgCard) {
-  const [font, portraitSrc, markSrcs] = await Promise.all([
-    interMedium,
-    portrait,
-    Promise.all(chips.map((chip) => (chip.mark ? markUrl(chip.mark.src) : undefined))),
-  ]);
+export async function renderOgImage({ crumb, title, art }: OgCard) {
+  const [font, avatar, artSrc] = await Promise.all([interMedium, avatarIllustration, artUrl(art)]);
+  const band = title ? ART.short : ART.tall;
 
   return new ImageResponse(
     <div
@@ -46,30 +43,27 @@ export async function renderOgImage({ crumb, title, chips = [] }: OgCard) {
         fontFamily: 'Inter',
       }}
     >
-      <Grid />
-      <Glow />
-      <Frame />
-      <Portrait src={portraitSrc} />
+      <img
+        src={artSrc}
+        alt=""
+        width={band.width}
+        height={band.height}
+        style={{ position: 'absolute', left: RAIL, bottom: RAIL }}
+      />
 
-      <div
-        style={{
-          position: 'absolute',
-          left: FRAME + SPACE.inset,
-          top: FRAME + SPACE.inset,
-          width: TEXT_WIDTH,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <NameRow name={SITE.name} crumb={crumb} />
-        <Headline>{title}</Headline>
-        {chips.length ? (
-          <div
-            style={{ display: 'flex', flexWrap: 'wrap', gap: SPACE.chip, marginTop: SPACE.within }}
-          >
-            {chips.map(({ label, mark }, i) => (
-              <Chip key={label} label={label} mark={mark && { ...mark, src: markSrcs[i]! }} />
-            ))}
+      <Rail axis="y" offset={RAIL} />
+      <Rail axis="y" offset={OG_SIZE.width - RAIL} />
+      <Rail axis="x" offset={RAIL} />
+      <Rail axis="x" offset={OG_SIZE.height - RAIL} />
+      {CORNERS.map(({ x, y }) => (
+        <Mark key={`${x}-${y}`} x={x} y={y} />
+      ))}
+
+      <div style={{ position: 'absolute', ...TEXT, display: 'flex', flexDirection: 'column' }}>
+        <NameRow avatar={avatar} name={SITE.name} role={SITE.role} crumb={crumb} />
+        {title ? (
+          <div style={{ display: 'flex', marginTop: SPACE.group }}>
+            <Title text={title} />
           </div>
         ) : null}
       </div>

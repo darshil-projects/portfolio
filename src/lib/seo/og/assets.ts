@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { AVATAR, AVATAR_LINE } from '@/data/site';
+import { AVATAR, AVATAR_ILLUSTRATION } from '@/data/site';
 
 // Files the share cards draw, each read once per build and handed to
 // Satori as data URLs.
@@ -14,18 +14,15 @@ const dataUrl = (type: string) => (file: Buffer) =>
 // (the site's top weight).
 export const interMedium = readFile(path.join(process.cwd(), 'src/fonts/Inter-Medium.ttf'));
 
-/** My photo, for the favicon and Apple touch icon. */
+/** My photo, for the favicon and the Apple touch icon. */
 export const avatarPhoto = readPublic(AVATAR).then(dataUrl('image/jpeg'));
 
-/** My line portrait, black ink on transparent. */
-export const portrait = readPublic(AVATAR_LINE).then(dataUrl('image/png'));
+/** My illustrated avatar, for the cards' name row. */
+export const avatarIllustration = readPublic(AVATAR_ILLUSTRATION).then(dataUrl('image/jpeg'));
 
-/** A mark from public/ (project or service logo), cached across cards. */
-const marks = new Map<string, Promise<string>>();
-export function markUrl(src: string) {
-  if (!marks.has(src)) {
-    const type = src.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
-    marks.set(src, readPublic(src).then(dataUrl(type)));
-  }
-  return marks.get(src)!;
+/** A card's art from public/, cached across cards that share it. */
+const arts = new Map<string, Promise<string>>();
+export function artUrl(src: string) {
+  if (!arts.has(src)) arts.set(src, readPublic(src).then(dataUrl('image/png')));
+  return arts.get(src)!;
 }

@@ -52,7 +52,7 @@ export interface Project {
   /** Stable key, in-page anchor on /projects, and which sketch marks it */
   id: ProjectId;
   name: string;
-  /** Logo on the /projects showcase and share-card chips. Oravity Store shares Oravity's. */
+  /** Logo on the /projects showcase. Oravity Store shares Oravity's. */
   mark: ProjectMark;
   href: string;
   group: ProjectGroup;
