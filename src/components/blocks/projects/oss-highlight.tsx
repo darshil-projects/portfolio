@@ -6,7 +6,7 @@ import { PROJECT_LINKS } from '@/data/site';
 export function OssHighlight() {
   return (
     <a
-      href={PROJECT_LINKS.interwaveSource}
+      href={PROJECT_LINKS.interwave}
       target="_blank"
       rel="noopener noreferrer"
       className="group -mx-1.5 flex w-fit items-center gap-3 rounded-xl px-1.5 py-1"

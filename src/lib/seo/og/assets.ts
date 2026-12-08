@@ -15,7 +15,7 @@ const dataUrl = (type: string) => (file: Buffer) =>
 export const interMedium = readFile(path.join(process.cwd(), 'src/fonts/Inter-Medium.ttf'));
 
 /** My photo, for the favicon and the Apple touch icon. */
-export const avatarPhoto = readPublic(AVATAR).then(dataUrl('image/jpeg'));
+export const avatarPhoto = readPublic(AVATAR).then(dataUrl('image/png'));
 
 /** My illustrated avatar, for the cards' name row. */
 export const avatarIllustration = readPublic(AVATAR_ILLUSTRATION).then(dataUrl('image/jpeg'));

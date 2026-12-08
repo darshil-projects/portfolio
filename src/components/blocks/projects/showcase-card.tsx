@@ -1,16 +1,15 @@
 import Image from 'next/image';
+import { ProjectPreview } from '@/components/blocks/project-preview';
 import { ProjectIcon } from '@/components/blocks/projects/project-icon';
-import { BrowserWindow } from '@/components/blocks/projects/browser-window';
-import { RepoCard } from '@/components/blocks/projects/repo-card';
 import { StageBadge } from '@/components/blocks/projects/stage-badge';
 import { TrackedProjectLink } from '@/components/blocks/projects/tracked-project-link';
-import { previewUrl, type Project } from '@/data/projects';
+import type { Project } from '@/data/projects';
 
 // A project on /projects: the home card's double frame, with a wallpaper
-// behind a small macOS Chrome window. Live sites show their screenshot
-// whole, at its own shape, and the wallpaper grows around the window;
-// projects without one show their repo's social card. Below, one row:
-// mark, name and stage. The whole card links out.
+// behind the project's preview. Live sites show their screenshot whole,
+// at its own shape, and the wallpaper grows around it; projects without
+// one show their repo's GitHub card. Below, one row: mark, name and
+// stage. The whole card links out.
 export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, preview }: Project) {
   return (
     <TrackedProjectLink
@@ -20,7 +19,7 @@ export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, pre
       className="project-frame block rounded-frame border border-border p-2"
     >
       <div className="project-card flex flex-col overflow-hidden rounded-xl bg-background">
-        <div className="relative isolate grid place-items-center overflow-hidden px-4 py-5 sm:px-5">
+        <div className="relative isolate overflow-hidden p-2.5">
           <Image
             src={`/images/wallpapers/${wallpaper}.jpg`}
             alt=""
@@ -30,22 +29,8 @@ export function ShowcaseCard({ id, name, mark, href, stage, wallpaper, crop, pre
             style={{ objectPosition: crop }}
             className="showcase-wallpaper absolute inset-0 -z-10 size-full object-cover"
           />
-          <div className="w-full">
-            <BrowserWindow title={name} mark={mark} url={previewUrl({ href, preview })}>
-              {preview.kind === 'site' ? (
-                <Image
-                  src={preview.src}
-                  alt=""
-                  width={preview.width}
-                  height={preview.height}
-                  sizes="(min-width: 640px) 290px, 100vw"
-                  quality={90}
-                  className="block h-auto w-full"
-                />
-              ) : (
-                <RepoCard repo={preview.repo} description={preview.description} mark={mark} />
-              )}
-            </BrowserWindow>
+          <div aria-hidden className="showcase-shot">
+            <ProjectPreview preview={preview} mark={mark} sizes="(min-width: 640px) 320px, 100vw" />
           </div>
         </div>
 

@@ -1,8 +1,49 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { inlineLinkClass } from '@/components/blocks/inline-link';
 import { LinkPreview } from '@/components/blocks/home/link-preview';
+import { ProjectPreview } from '@/components/blocks/project-preview';
 import { PAGES } from '@/data/pages';
-import { PROJECT_LINKS, SITE, SOCIAL } from '@/data/site';
+import { projectById, type ProjectId } from '@/data/projects';
+import { SITE, SOCIAL, SOCIAL_PREVIEWS } from '@/data/site';
+
+const PREVIEW_SIZES = '360px';
+
+// A project named in the text: links to it and previews what /projects shows.
+function ProjectLink({ id }: { id: ProjectId }) {
+  const { href, name, preview, mark } = projectById(id);
+  return (
+    <LinkPreview
+      href={href}
+      preview={<ProjectPreview preview={preview} mark={mark} sizes={PREVIEW_SIZES} />}
+    >
+      {name}
+    </LinkPreview>
+  );
+}
+
+// A social link: previews my profile on that site.
+function SocialLink({ site, children }: { site: keyof typeof SOCIAL_PREVIEWS; children: string }) {
+  const shot = SOCIAL_PREVIEWS[site];
+  return (
+    <LinkPreview
+      href={SOCIAL[site]}
+      preview={
+        <Image
+          src={shot.src}
+          alt=""
+          width={shot.width}
+          height={shot.height}
+          sizes={PREVIEW_SIZES}
+          quality={90}
+          className="block h-auto w-full"
+        />
+      }
+    >
+      {children}
+    </LinkPreview>
+  );
+}
 
 // About me. Body text is foreground-muted; links step up to foreground and
 // carry a dotted underline, so the names stand out from the sentence around
@@ -23,23 +64,21 @@ export function About() {
         </p>
 
         <p>
-          I run <LinkPreview href={PROJECT_LINKS.oravity}>Oravity</LinkPreview>, a studio where I
-          design and build for founders and developers. Most of what ships from it goes into{' '}
-          <LinkPreview href={PROJECT_LINKS.oravityStore}>Oravity Store</LinkPreview>,
+          I run <ProjectLink id="oravity" />, a studio where I design and build for founders and
+          developers. Most of what ships from it goes into <ProjectLink id="oravity-store" />,
           ready-to-deploy products for startups that want to buy, host, and move on.
         </p>
 
         <p>
-          Right now I&rsquo;m building{' '}
-          <LinkPreview href={PROJECT_LINKS.interwave}>Interwave</LinkPreview>, an open-source
-          alternative to Intercom for the developers its pricing left out.
+          Right now I&rsquo;m building <ProjectLink id="interwave" />, an open-source alternative to
+          Intercom for the developers its pricing left out.
         </p>
 
         <p>
-          I&rsquo;m also building <LinkPreview href={PROJECT_LINKS.root}>Root</LinkPreview>, a
-          private AI agent that lives on your computer and works offline by default. It carries out
-          tasks, remembers what matters, and learns from your feedback, while a separate Rust
-          security layer checks, sandboxes, and signs every action it takes.
+          I&rsquo;m also building <ProjectLink id="root" />, a private AI agent that lives on your
+          computer and works offline by default. It carries out tasks, remembers what matters, and
+          learns from your feedback, while a separate Rust security layer checks, sandboxes, and
+          signs every action it takes.
         </p>
 
         <p>
@@ -48,10 +87,10 @@ export function About() {
         </p>
 
         <p>
-          You can find me on <LinkPreview href={SOCIAL.x}>X</LinkPreview> and{' '}
-          <LinkPreview href={SOCIAL.peerlist}>Peerlist</LinkPreview>, connect on{' '}
-          <LinkPreview href={SOCIAL.linkedin}>LinkedIn</LinkPreview>, read my code on{' '}
-          <LinkPreview href={SOCIAL.github}>GitHub</LinkPreview>, or{' '}
+          You can find me on <SocialLink site="x">X</SocialLink> and{' '}
+          <SocialLink site="peerlist">Peerlist</SocialLink>, connect on{' '}
+          <SocialLink site="linkedin">LinkedIn</SocialLink>, read my code on{' '}
+          <SocialLink site="github">GitHub</SocialLink>, or{' '}
           <a href={`mailto:${SITE.email}`} className={inlineLinkClass}>
             email me
           </a>

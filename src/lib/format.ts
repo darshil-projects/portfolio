@@ -24,7 +24,7 @@ export function slugify(text: string): string {
     .replace(/\s+/g, '-');
 }
 
-// "https://store.oravity.io/" → "store.oravity.io", as an address bar shows it.
+// "https://oravity.vercel.app/" → "oravity.vercel.app", as an address bar shows it.
 export function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }

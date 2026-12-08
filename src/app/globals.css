@@ -112,7 +112,7 @@
   --radius-tile: 0.625rem; /* 10px: icon tiles, avatar, fields, buttons, sketch tiles */
   --radius-tile-sm: 0.4375rem; /* 7px: small tiles (OSS tag, post step numbers) */
   --radius-sketch: 0.1875rem; /* 3px: the panel inside a sketch tile */
-  --radius-popover: 0.8125rem; /* 13px: link preview, 8px image + 4px padding + 1px border */
+  --radius-popover: 1.1875rem; /* 19px: hover preview, 12px image + 6px padding + 1px border */
   --radius-panel: 1.25rem; /* 20px: footer stats panel */
   --radius-frame: 1.3125rem; /* 21px: card frame, 12px card + 8px padding + 1px border */
   --radius-notch: 1.5rem; /* 24px: open notch panel, 16px row + 8px padding */
@@ -569,48 +569,64 @@
   /* Link preview card. Opens over 200ms and closes over 150ms. Everyone
      gets the fade. Movement, scale and blur run only for people who have not
      asked their OS to reduce motion. */
-  .link-preview-popup {
+  /* Hover preview (blocks/preview-popup): a see-through glass frame, the
+     popover color at 60% over a backdrop blur, a 6px gutter, then the
+     picture with its own ring: two edges, concentric corners. */
+  .preview-popup {
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-popover);
+    background-color: color-mix(in oklch, var(--background-popover) 60%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: var(--shadow-lg);
+  }
+  .preview-media {
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-border);
+  }
+  .preview-popup {
     transform-origin: var(--transform-origin);
     transition: opacity 200ms var(--ease-out);
   }
-  .link-preview-popup[data-starting-style],
-  .link-preview-popup[data-ending-style] {
+  .preview-popup[data-starting-style],
+  .preview-popup[data-ending-style] {
     opacity: 0;
   }
-  .link-preview-popup[data-ending-style] {
+  .preview-popup[data-ending-style] {
     transition-duration: 150ms;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .link-preview-popup {
+    .preview-popup {
       transition-property: opacity, scale, translate, filter;
     }
 
     /* Enter: rise 8px away from the link, grow from 0.96, sharpen from blur. */
-    .link-preview-popup[data-starting-style] {
+    .preview-popup[data-starting-style] {
       scale: 0.96;
       translate: 0 8px;
       filter: blur(4px);
     }
-    .link-preview-popup[data-side='bottom'][data-starting-style] {
+    .preview-popup[data-side='bottom'][data-starting-style] {
       translate: 0 -8px;
     }
 
     /* Exit: smaller and quicker, sinking back toward the link. */
-    .link-preview-popup[data-ending-style] {
+    .preview-popup[data-ending-style] {
       scale: 0.99;
       translate: 0 4px;
       filter: blur(2px);
     }
-    .link-preview-popup[data-side='bottom'][data-ending-style] {
+    .preview-popup[data-side='bottom'][data-ending-style] {
       translate: 0 -4px;
     }
 
     /* The photo settles from a slight zoom while the card opens. */
-    .link-preview-image {
+    .preview-media {
       transition: scale 400ms var(--ease-out);
     }
-    .link-preview-popup[data-starting-style] .link-preview-image {
+    .preview-popup[data-starting-style] .preview-media {
       scale: 1.06;
     }
   }
@@ -724,7 +740,9 @@
   @supports (corner-shape: superellipse(2)) {
     .notch-shell,
     .notch-trigger,
-    .notch-item {
+    .notch-item,
+    .preview-popup,
+    .preview-media {
       corner-shape: var(--corner-smooth);
     }
   }
@@ -887,124 +905,22 @@
     }
   }
 
-  /* Browser window on the showcase wallpaper: macOS Chrome drawn small.
-     The window is a size container and its chrome is in cqw, so tab and
-     address bar shrink together with the card. A screenshot inside shows
-     whole at its own shape (see showcase-card), and nothing moves
-     the window: a transform would put it between pixels and soften it. Corners
-     stay on the radius scale: a modest radius that doesn't grow with the
-     window. */
-  .browser-window {
-    container-type: inline-size;
+  /* The preview on the showcase wallpaper: screenshot or repo card, with
+     a ring and a lift. Nothing moves it: a transform would put it between
+     pixels and soften it. */
+  .showcase-shot {
     overflow: hidden;
     border: 1px solid transparent; /* edge in forced-colors mode */
-    border-radius: var(--radius-md);
-    background-color: var(--background-elevated);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-border), var(--shadow-lg);
   }
 
-  /* Tab strip: lights, one active tab, then the new-tab plus */
-  .browser-tabs {
-    display: flex;
-    align-items: flex-end;
-    gap: 2cqw;
-    height: 7.5cqw;
-    padding-inline: 3cqw;
-    color: var(--foreground-subtle);
-  }
-  .browser-lights {
-    display: flex;
-    gap: 1.4cqw;
-    align-self: center;
-    margin-right: 1cqw;
-  }
-  .browser-light {
-    width: 2.2cqw;
-    height: 2.2cqw;
-    border-radius: 9999px;
-    box-shadow: inset 0 0 0 0.5px var(--traffic-edge);
-  }
-  .browser-tab {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 1.4cqw;
-    width: 36cqw;
-    height: 5.6cqw;
-    padding-inline: 2cqw 1.4cqw;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background-color: var(--background);
-    color: var(--foreground);
-    font-size: 2.6cqw;
-    line-height: 1;
-  }
-  /* The flared feet where Chrome's active tab meets the toolbar */
-  .browser-tab::before,
-  .browser-tab::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: 4px;
-    height: 4px;
-  }
-  .browser-tab::before {
-    left: -4px;
-    background: radial-gradient(circle at 0 0, transparent 3.5px, var(--background) 4px);
-  }
-  .browser-tab::after {
-    right: -4px;
-    background: radial-gradient(circle at 100% 0, transparent 3.5px, var(--background) 4px);
-  }
-  .browser-tab svg,
-  .browser-tabs > svg {
-    flex-shrink: 0;
-    width: 2.4cqw;
-    height: 2.4cqw;
-  }
-  .browser-tabs > svg {
-    align-self: center;
-    margin-left: 0.6cqw;
-  }
-
-  /* Toolbar: back, forward, reload, the address bar and the menu */
-  .browser-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 2cqw;
-    height: 8cqw;
-    padding-inline: 2.4cqw;
-    background-color: var(--background);
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--foreground-subtle);
-  }
-  .browser-toolbar svg {
-    flex-shrink: 0;
-    width: 3cqw;
-    height: 3cqw;
-  }
-  .browser-omnibox {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 1.2cqw;
-    min-width: 0;
-    height: 5.4cqw;
-    padding-inline: 2.2cqw;
-    border-radius: 9999px;
-    background-color: var(--background-elevated);
-    color: var(--foreground-muted);
-    font-size: 2.6cqw;
-    line-height: 1;
-  }
-  .browser-omnibox svg {
-    width: 2.4cqw;
-    height: 2.4cqw;
-  }
   /* A repository's social card, laid out like the image GitHub generates
      when a repo link is shared, drawn in our tokens so it follows the
      theme. Type only, no color: hierarchy comes from size and the three
-     text tones. Sizes in cqw of the browser window it sits in. */
+     text tones. Sizes in cqw of the card itself, so it scales as one. */
   .repo-card {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     background-color: var(--background);

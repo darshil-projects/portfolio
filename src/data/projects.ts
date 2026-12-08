@@ -1,4 +1,4 @@
-import { GITHUB_HANDLE, PROJECT_LINKS } from '@/data/site';
+import { GITHUB_HANDLE, PROJECT_LINKS, type Screenshot } from '@/data/site';
 import { displayUrl } from '@/lib/format';
 
 /** A mark in public/icons, black on transparent. `scale` evens out
@@ -27,17 +27,11 @@ export interface ProjectBrief {
   text: string;
 }
 
-/** What the browser window on a /projects card shows: a screenshot of the
- *  live site, or a repo social card for projects without a site yet. */
+/** What a project's /projects card and its home link preview show: a
+ *  screenshot of the live site, or a repo social card for projects without
+ *  a site yet. */
 export type ProjectPreview =
-  | {
-      kind: 'site';
-      /** A screenshot in public/images/screenshots, shown whole at its own
-       *  shape. Update width and height with the file. */
-      src: string;
-      width: number;
-      height: number;
-    }
+  | ({ kind: 'site' } & Screenshot)
   | {
       kind: 'repo';
       /** "owner/name" on GitHub */
@@ -144,9 +138,9 @@ export const PROJECTS: Project[] = [
     crop: '70% 25%',
     preview: {
       kind: 'site',
-      src: '/images/screenshots/oravity.png',
-      width: 1642,
-      height: 883,
+      src: '/images/screenshots/oravity-home.png',
+      width: 1621,
+      height: 886,
     },
     brief: [
       {
@@ -168,9 +162,9 @@ export const PROJECTS: Project[] = [
     crop: '30% 75%',
     preview: {
       kind: 'site',
-      src: '/images/screenshots/oravity-store.png',
-      width: 1655,
-      height: 887,
+      src: '/images/screenshots/oravity-store-home.png',
+      width: 1717,
+      height: 930,
     },
     brief: [
       {
@@ -185,7 +179,4 @@ export const PROJECTS: Project[] = [
 export const projectsIn = (group: ProjectGroup) =>
   PROJECTS.filter((project) => project.group === group);
 
-/** Where a project's preview points, as the address bar shows it. */
-export function previewUrl({ href, preview }: Pick<Project, 'href' | 'preview'>): string {
-  return preview.kind === 'repo' ? `github.com/${preview.repo}` : displayUrl(href);
-}
+export const projectById = (id: ProjectId) => PROJECTS.find((project) => project.id === id)!;

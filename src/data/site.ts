@@ -35,12 +35,27 @@ export const SOCIAL = {
   github: `https://github.com/${GITHUB_HANDLE}`,
 } as const;
 
+/** A screenshot in public/images/screenshots, shown whole at its own shape.
+ *  Update width and height with the file. */
+export interface Screenshot {
+  src: string;
+  width: number;
+  height: number;
+}
+
+// What hovering each social link on home shows: my profile on that site.
+export const SOCIAL_PREVIEWS = {
+  x: { src: '/images/screenshots/x.png', width: 746, height: 461 },
+  peerlist: { src: '/images/screenshots/peerlist.png', width: 743, height: 403 },
+  linkedin: { src: '/images/screenshots/linkedin.png', width: 911, height: 441 },
+  github: { src: '/images/screenshots/github.png', width: 1431, height: 751 },
+} satisfies Record<string, Screenshot>;
+
 export const PROJECT_LINKS = {
-  oravity: 'https://oravity.io',
-  oravityStore: 'https://store.oravity.io',
-  interwave: 'https://interwave.app',
+  oravity: 'https://oravity.vercel.app',
+  oravityStore: 'https://store.oravity.vercel.app',
+  interwave: `https://github.com/${GITHUB_HANDLE}/interwave`,
   root: `https://github.com/${GITHUB_HANDLE}/root`,
-  interwaveSource: `https://github.com/${GITHUB_HANDLE}/interwave`,
 } as const;
 
 // Cal.com event behind "Book a call" on /contact. The embed opens it in a
