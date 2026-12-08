@@ -35,7 +35,7 @@ export function handlePanelKeys(event: React.KeyboardEvent<HTMLElement>) {
 
 /** Classes for a panel row (globals.css, .notch-item). */
 export const notchItemClass =
-  'notch-item flex w-full items-center justify-between gap-6 rounded-md px-3 py-2 text-start text-caption font-medium whitespace-nowrap';
+  'notch-item flex w-full items-center justify-between gap-6 px-3 py-2 text-start text-caption font-medium whitespace-nowrap';
 
 function Divider() {
   return <span aria-hidden className="notch-divider mx-0.5 h-5 shrink-0" />;
@@ -154,8 +154,16 @@ export function NotchShell({ start, end }: { start: NotchSide; end: NotchSide })
           const next = event.relatedTarget;
           if (open && next instanceof Node && !shellRef.current?.contains(next)) setOpen(null);
         }}
-        style={size && { width: size.width, height: size.height }}
-        className="notch-shell pointer-events-auto relative overflow-hidden rounded-xl"
+        // The closed bar is a pill: half its own height, in px so the
+        // corners can spring to the panel's radius and back.
+        style={
+          size && {
+            width: size.width,
+            height: size.height,
+            borderRadius: current === 'bar' ? size.height / 2 : undefined,
+          }
+        }
+        className="notch-shell pointer-events-auto relative overflow-hidden"
       >
         {leaving !== null && leaving !== current && (
           <div key={`out-${leaving}`} aria-hidden inert className="notch-view notch-view-out">
