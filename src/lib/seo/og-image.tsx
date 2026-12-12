@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { avatarPhoto } from '@/lib/seo/og/assets';
-import { AvatarCrop } from '@/lib/seo/og/parts';
+import { AvatarIcon } from '@/lib/seo/og/parts';
 import { OG_SIZE } from '@/lib/seo/og/tokens';
 
 // Everything a route's opengraph-image.tsx, icon.tsx or apple-icon.tsx
@@ -13,10 +13,10 @@ export { ogAlt, pageOgImage, postOgImage } from '@/lib/seo/og/cards';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 
-/** The favicon and Apple touch icon: my photo, cropped to head and shoulders. */
+/** The favicon and Apple touch icon: my whole photo. */
 export async function renderAvatarIcon(size: number, radius: number) {
   const avatarSrc = await avatarPhoto;
-  return new ImageResponse(<AvatarCrop src={avatarSrc} size={size} radius={radius} />, {
+  return new ImageResponse(<AvatarIcon src={avatarSrc} size={size} radius={radius} />, {
     width: size,
     height: size,
   });

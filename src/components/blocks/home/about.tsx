@@ -1,13 +1,21 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { inlineLinkClass } from '@/components/blocks/inline-link';
+import { GitHubProfile } from '@/components/blocks/home/github-profile';
 import { LinkPreview } from '@/components/blocks/home/link-preview';
+import { LinkedInProfile } from '@/components/blocks/home/linkedin-profile';
+import { PeerlistProfile } from '@/components/blocks/home/peerlist-profile';
+import { XProfile } from '@/components/blocks/home/x-profile';
 import { ProjectPreview } from '@/components/blocks/project-preview';
 import { PAGES } from '@/data/pages';
 import { projectById, type ProjectId } from '@/data/projects';
-import { SITE, SOCIAL, SOCIAL_PREVIEWS } from '@/data/site';
+import { SITE, SOCIAL } from '@/data/site';
 
-const PREVIEW_SIZES = '360px';
+const SOCIAL_PROFILES = {
+  x: XProfile,
+  peerlist: PeerlistProfile,
+  linkedin: LinkedInProfile,
+  github: GitHubProfile,
+};
 
 // A project named in the text: links to it and previews what /projects shows.
 function ProjectLink({ id }: { id: ProjectId }) {
@@ -15,31 +23,22 @@ function ProjectLink({ id }: { id: ProjectId }) {
   return (
     <LinkPreview
       href={href}
-      preview={<ProjectPreview preview={preview} mark={mark} sizes={PREVIEW_SIZES} />}
+      preview={
+        <div className="w-[360px] max-w-full">
+          <ProjectPreview preview={preview} mark={mark} sizes="360px" />
+        </div>
+      }
     >
       {name}
     </LinkPreview>
   );
 }
 
-// A social link: previews my profile on that site.
-function SocialLink({ site, children }: { site: keyof typeof SOCIAL_PREVIEWS; children: string }) {
-  const shot = SOCIAL_PREVIEWS[site];
+// A social link: previews my profile on that site as a card.
+function SocialLink({ site, children }: { site: keyof typeof SOCIAL_PROFILES; children: string }) {
+  const Profile = SOCIAL_PROFILES[site];
   return (
-    <LinkPreview
-      href={SOCIAL[site]}
-      preview={
-        <Image
-          src={shot.src}
-          alt=""
-          width={shot.width}
-          height={shot.height}
-          sizes={PREVIEW_SIZES}
-          quality={90}
-          className="block h-auto w-full"
-        />
-      }
-    >
+    <LinkPreview href={SOCIAL[site]} preview={<Profile />}>
       {children}
     </LinkPreview>
   );
@@ -75,10 +74,9 @@ export function About() {
         </p>
 
         <p>
-          I&rsquo;m also building <ProjectLink id="root" />, a private AI agent that lives on your
-          computer and works offline by default. It carries out tasks, remembers what matters, and
-          learns from your feedback, while a separate Rust security layer checks, sandboxes, and
-          signs every action it takes.
+          I&rsquo;m also building <ProjectLink id="root" />, a private, offline-first AI agent for
+          your computer. A separate Rust security layer checks every action, so the agent can’t
+          change its own rules.
         </p>
 
         <p>

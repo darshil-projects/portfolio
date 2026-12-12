@@ -6,8 +6,9 @@ import { PreviewPopup } from '@/components/blocks/preview-popup';
 import { track } from '@/lib/track';
 
 // An inline link that shows a preview of where it goes on hover or keyboard
-// focus: a screenshot, or a repo's GitHub card. The caller renders the
-// preview, so a server component (RepoCard) can sit inside this client one.
+// focus: a project's screenshot or repo card, or my profile on a social site.
+// The caller renders the preview and sets its width, so a server component
+// (RepoCard, GitHubProfile) can sit inside this client one.
 export function LinkPreview({
   href,
   preview,
@@ -31,7 +32,7 @@ export function LinkPreview({
         {children}
       </PreviewCard.Trigger>
       <PreviewPopup>
-        <div className="w-[360px] max-w-[calc(100vw-2rem)]">{preview}</div>
+        <div className="max-w-[calc(100vw-2rem)]">{preview}</div>
       </PreviewPopup>
     </PreviewCard.Root>
   );

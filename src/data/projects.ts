@@ -163,8 +163,8 @@ export const PROJECTS: Project[] = [
     preview: {
       kind: 'site',
       src: '/images/screenshots/oravity-store-home.png',
-      width: 1717,
-      height: 930,
+      width: 1580,
+      height: 871,
     },
     brief: [
       {

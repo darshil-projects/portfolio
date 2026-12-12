@@ -62,34 +62,17 @@ export function Mark({ x, y }: { x: number; y: number }) {
 
 /* Photo -------------------------------------------------------------------- */
 
-// avatar.jpg (768×1024) is a full-length photo, which turns to a blur at
-// icon size, so small renders crop to head and shoulders. CROP is that
-// square in the photo's own pixels.
-const PHOTO = { width: 768, height: 1024 };
-const CROP = { x: 235, y: 385, side: 290 };
-
-/** My photo cropped to a square of `size`, rounded by `radius`. */
-export function AvatarCrop({ src, size, radius }: { src: string; size: number; radius: number }) {
-  const scale = size / CROP.side;
+/** My photo, whole, as a square of `size` rounded by `radius`. The file is
+ *  square too, so nothing is cut off; it matches the navbar's avatar. */
+export function AvatarIcon({ src, size, radius }: { src: string; size: number; radius: number }) {
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        display: 'flex',
-        position: 'relative',
-        overflow: 'hidden',
-        borderRadius: radius,
-      }}
-    >
-      <img
-        src={src}
-        alt=""
-        width={PHOTO.width * scale}
-        height={PHOTO.height * scale}
-        style={{ position: 'absolute', left: -CROP.x * scale, top: -CROP.y * scale }}
-      />
-    </div>
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      style={{ objectFit: 'cover', borderRadius: radius }}
+    />
   );
 }
 

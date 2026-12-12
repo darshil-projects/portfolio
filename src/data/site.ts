@@ -18,7 +18,8 @@ export const SITE = {
   // engines and llms.txt. Facts only, taken from the home page.
   summary:
     'AI engineer who runs Oravity, a design and dev studio, and is building Interwave, an open-source alternative to Intercom, and Root, a private AI agent that works offline by default.',
-  email: 'hello@oravity.com',
+  email: 'hello@pateldarshil.me',
+  location: 'Vadodara, India',
   locale: 'en_US',
   language: 'en',
 } as const;
@@ -31,7 +32,7 @@ export const SOCIAL = {
   x: 'https://x.com/darshilverse',
   xHandle: '@darshilverse',
   peerlist: 'https://peerlist.io/darshilpatel',
-  linkedin: 'https://www.linkedin.com/in/darshil-patel-42307a257/',
+  linkedin: 'https://www.linkedin.com/in/darshilpatelwork/',
   github: `https://github.com/${GITHUB_HANDLE}`,
 } as const;
 
@@ -43,17 +44,40 @@ export interface Screenshot {
   height: number;
 }
 
-// What hovering each social link on home shows: my profile on that site.
-export const SOCIAL_PREVIEWS = {
-  x: { src: '/images/screenshots/x.png', width: 746, height: 461 },
-  peerlist: { src: '/images/screenshots/peerlist.png', width: 743, height: 403 },
-  linkedin: { src: '/images/screenshots/linkedin.png', width: 911, height: 441 },
-  github: { src: '/images/screenshots/github.png', width: 1431, height: 751 },
-} satisfies Record<string, Screenshot>;
+// What hovering each social link on home shows: my profile on that site,
+// drawn as a card (blocks/home/*-profile.tsx). These mirror the real
+// profiles, so change both together. GitHub's bio and numbers are read live.
+// Covers are 1152×384 crops of my paintings in public/images/illustrations.
+export const PROFILES = {
+  x: {
+    cover: '/images/illustrations/cover-coast.jpg',
+    bio: 'AI engineer. Building Interwave, an open-source Intercom, and Root, a private AI agent. Running Oravity, a design and dev studio, and Oravity Store.',
+    joined: 'January 2023',
+  },
+  peerlist: {
+    cover: '/images/illustrations/cover-pond.jpg',
+    bio: 'AI Engineer. Building Interwave and Root. Running Oravity and Oravity Store.',
+    skills: ['Next.js', 'React', 'Node.js', 'Python', 'Tailwind CSS'],
+    joined: 'May 2025',
+    followers: 5,
+  },
+  linkedin: {
+    cover: '/images/illustrations/cover-coast.jpg',
+    headline:
+      'AI Engineer building Interwave, an open-source Intercom, and Root, a private AI agent. Running Oravity and Oravity Store.',
+    followers: 573,
+    connections: '500+',
+  },
+  github: {
+    cover: '/images/illustrations/cover-meadow.jpg',
+    // Shown when the GitHub API doesn't answer.
+    bio: 'AI Engineer · Building Interwave and Root · I run Oravity',
+  },
+} as const;
 
 export const PROJECT_LINKS = {
   oravity: 'https://oravity.vercel.app',
-  oravityStore: 'https://store.oravity.vercel.app',
+  oravityStore: 'https://storeoravity.vercel.app',
   interwave: `https://github.com/${GITHUB_HANDLE}/interwave`,
   root: `https://github.com/${GITHUB_HANDLE}/root`,
 } as const;

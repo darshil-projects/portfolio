@@ -97,3 +97,39 @@ export async function getRepoStats(repo: string): Promise<RepoStats | null> {
     return null;
   }
 }
+
+export interface ProfileStats {
+  bio: string | null;
+  repos: number;
+  /** Across every public repo that isn't a fork */
+  stars: number;
+}
+
+// My GitHub bio and public totals, refreshed once a day like the repo
+// numbers. Returns null when GitHub is unreachable, and the card then shows
+// the bio from data/site.ts without the numbers.
+export async function getProfileStats(): Promise<ProfileStats | null> {
+  const get = async (path: string) => {
+    const response = await fetch(`https://api.github.com/users/${GITHUB_HANDLE}${path}`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      next: { revalidate: 86_400 },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+    return response.json();
+  };
+
+  try {
+    const [user, repos] = (await Promise.all([get(''), get('/repos?per_page=100')])) as [
+      { bio: string | null; public_repos: number },
+      { fork: boolean; stargazers_count: number }[],
+    ];
+    return {
+      bio: user.bio?.trim() || null,
+      repos: user.public_repos,
+      stars: repos.reduce((sum, repo) => (repo.fork ? sum : sum + repo.stargazers_count), 0),
+    };
+  } catch {
+    return null;
+  }
+}

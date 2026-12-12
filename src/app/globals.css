@@ -245,9 +245,6 @@
   --shadow-tile:
     0 0 0 1px oklch(0 0 0 / 7%), 0 1px 1px oklch(0 0 0 / 4%), 0 2px 3px -1px oklch(0 0 0 / 6%),
     inset 0 1px 0 oklch(1 0 0 / 70%);
-
-  /* Marks drawn over a photo: the same white in every theme. */
-  --on-image: oklch(1 0 0);
 }
 
 .dark {
@@ -404,9 +401,9 @@
   --code-comment: oklch(0.63 0.1 135); /* #6a9955 */
 }
 
-/* Spotify's green, for its mark and the player's progress in the footer. */
+/* Spotify's green, for its mark in the footer. */
 :root {
-  --spotify: oklch(0.68 0.17 151); /* #1db954 */
+  --spotify: oklch(0.689 0.187 148.9); /* #1db954 */
 }
 
 /* 4. shadcn bridge --------------------------------------------------------- */
@@ -465,7 +462,6 @@
 
   --color-code-keyword: var(--code-keyword);
   --color-spotify: var(--spotify);
-  --color-on-image: var(--on-image);
 
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -1574,9 +1570,6 @@
   .now-playing {
     border: 1px solid transparent;
     box-shadow: var(--shadow-border), var(--shadow-xs);
-  }
-  .now-playing-mark {
-    filter: drop-shadow(0 1px 2px oklch(0 0 0 / 35%));
   }
 
   /* Stats panel: one transparent card with the cards' ring; hairlines
