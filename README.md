@@ -1,51 +1,44 @@
-# pateldarshil.me
+<a href="https://pateldarshil.me"><img src="./public/images/illustrations/readme-coast.webp" alt="Painting of a person walking a path through hydrangeas toward the sea" width="100%" /></a>
 
-Darshil Patel's personal site: about, projects, writing and contact. Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and MDX.
+### Darshil Patel
 
-## Run it
+AI engineer, equal parts builder and tinkerer. I write code, design systems, and stay on a problem until the answer looks obvious in hindsight.
 
-```bash
-pnpm install
-pnpm dev
-```
+[Website](https://pateldarshil.me) · [X](https://x.com/darshilverse) · [LinkedIn](https://www.linkedin.com/in/darshilpatelwork/) · [GitHub](https://github.com/darshilptl) · [Peerlist](https://peerlist.io/darshilpatel)
 
-Open http://localhost:3000. Copy `.env.example` to `.env.local` to turn on the contact form (Gmail SMTP) and the footer stats (PostHog). The site runs without them.
+<br />
 
-## Scripts
+#### Building
 
-| Script                      | What it does                                                                |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                  | Dev server                                                                  |
-| `pnpm check`                | Typecheck, lint, format check and production build. Run before every merge. |
-| `pnpm format`               | Formats every file with Prettier                                            |
-| `pnpm build` / `pnpm start` | Production build and server                                                 |
+[Interwave](https://github.com/darshilptl/interwave)<br />
+An open-source alternative to Intercom, for the developers its pricing left out. You host it yourself, with MCP, an SDK, and AI trained on your product built in.
 
-## Where things live
+[Root](https://github.com/darshilptl/root)<br />
+A private AI agent for your computer, offline by default. A separate Rust security layer checks every action, so the agent can’t change its own rules.
 
-| Folder             | Holds                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `content/writing/` | Posts, one MDX file per slug                                                                  |
-| `public/icons/`    | Project marks and logos                                                                       |
-| `public/images/`   | Every other image, one folder per kind (profile, wallpapers, screenshots, …)                  |
-| `src/app/`         | Routes, Next file conventions and `globals.css` (all tokens and styles)                       |
-| `src/components/`  | Page components (PascalCase), `layout/` shells, `blocks/<feature>/` pieces, `ui/` from shadcn |
-| `src/data/`        | Facts: site and social links, the page registry, projects                                     |
-| `src/lib/`         | Logic: posts, formatting, theme, GitHub and PostHog reads, the contact action, `seo/`         |
+<br />
 
-`AGENTS.md` has the full rules for structure, tokens, copy and git.
+#### Running
 
-## Writing a post
+[Oravity](https://oravity.vercel.app)<br />
+A studio where I design and build for founders and developers.
 
-Add `content/writing/<slug>.mdx`:
+[Oravity Store](https://storeoravity.vercel.app)<br />
+Ready-to-deploy products for startups that want to buy, host, and move on.
 
-```mdx
----
-title: 'Post title'
-publishedAt: '2026-02-11'
-summary: 'One or two sentences for the list, search results and share cards.'
-tags: ['git']
-draft: true
----
-```
+<br />
 
-Drafts show in `pnpm dev` and stay out of production. Components only this post uses (diagrams, demos) go in their own folder, `src/components/blocks/writing/posts/<slug>/`, registered in `posts/index.ts`. A `## 1. Step name` heading becomes a numbered step, and three or more `##` headings add an "In this post" list.
+#### Writing
+
+[Multiple Git accounts on one machine](https://pateldarshil.me/writing/multiple-git-accounts-one-machine)<br />
+One SSH key per account and a Git identity that follows the folder, so work and personal repos stay apart.
+
+[All posts](https://pateldarshil.me/writing)
+
+<br />
+
+#### Contact
+
+Have something worth building? I read every message.
+
+[Book a call](https://cal.com/darshilpatelwork/hire-me-as-a-freelancer) · [Send a message](https://pateldarshil.me/contact) · [hello@pateldarshil.me](mailto:hello@pateldarshil.me)
