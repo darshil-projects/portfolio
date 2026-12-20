@@ -4,6 +4,7 @@
 // Only visits to the site's own host count, so local and test traffic stays
 // out of the public numbers.
 
+import { analyticsHosts } from '@/lib/analytics-hosts';
 import { SITE } from '@/data/site';
 
 export type SiteStats = {
@@ -46,9 +47,13 @@ async function hogql(query: string): Promise<Row[]> {
 
 // Every pageview query filters on this: `$pageview` on the site's own host.
 const site = new URL(SITE.url);
-const PAGEVIEW = `event = '$pageview' AND properties.$host = '${site.host}'`;
+const PAGEVIEW = `event = '$pageview' AND properties.$host IN (${analyticsHosts.map((host) => `'${host}'`).join(', ')})`;
 
 const num = (value: unknown) => Number(value ?? 0) || 0;
+
+const SESSION_ENTRY = analyticsHosts
+  .map((host) => `$entry_current_url LIKE '${site.protocol}//${host}/%'`)
+  .join(' OR ');
 
 export async function getSiteStats(): Promise<SiteStats> {
   if (!process.env.POSTHOG_PERSONAL_API_KEY || !process.env.POSTHOG_PROJECT_ID) return EMPTY_STATS;
@@ -65,9 +70,7 @@ export async function getSiteStats(): Promise<SiteStats> {
       hogql(
         `SELECT properties.$geoip_country_code AS c, count(DISTINCT person_id) AS n FROM events WHERE ${PAGEVIEW} AND c IS NOT NULL GROUP BY c ORDER BY n DESC LIMIT 3`,
       ),
-      hogql(
-        `SELECT avg($session_duration) FROM sessions WHERE $entry_current_url LIKE '${site.origin}/%'`,
-      ),
+      hogql(`SELECT avg($session_duration) FROM sessions WHERE ${SESSION_ENTRY}`),
     ]);
 
     let running = 0;

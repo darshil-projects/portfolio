@@ -1,6 +1,8 @@
 // Facts about the site and its owner. Components read from here, so a
 // changed handle or URL is a one-line edit.
 
+export const PRODUCTION_DOMAIN = 'pateldarshil.me';
+
 export const SITE = {
   // Production origin, no trailing slash. Canonicals, the sitemap, share
   // cards and analytics all build on it, so it must be a host that serves the
@@ -10,7 +12,7 @@ export const SITE = {
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL &&
       `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`) ||
-    'https://pateldarshil.me'
+    `https://${PRODUCTION_DOMAIN}`
   ).replace(/\/$/, ''),
   name: 'Darshil Patel',
   role: 'AI Engineer',
